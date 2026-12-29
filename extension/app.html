@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Facebook ads</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="app.css">
+<script src="share.js"></script>
+<script src="only-site.js"></script>
+</head>
+<body>
+<nav id="tabs" class="tabs" aria-label="Main"></nav>
+<main>
+<header>
+  <div><h1>Facebook ads</h1>
+  <p>Quick scan reads the first page of ads for every keyword. Then tick the best ones and run a deep check to load many more. Log in to Facebook in English and leave this tab open.</p></div>
+  <button id="toSite" class="accent">Send to website</button>
+</header>
+
+<dl class="facts-bar" aria-label="Your research so far">
+  <div><dt>Keywords</dt><dd id="n-keywords">0</dd></div>
+  <div><dt>Best score</dt><dd id="n-best">0</dd></div>
+  <div><dt>Ads read</dt><dd id="n-third">0</dd></div>
+  <div><dt>Ads past 60 days</dt><dd id="n-fourth">0</dd></div>
+</dl>
+
+<section class="run">
+  <div>
+    <div class="row between">
+      <label for="keywords">Keywords <span id="count" class="muted"></span></label>
+      <select id="fill" aria-label="Fill in a keyword list">
+        <option value="">Fill in a list…</option>
+        <option value="paid">100 ready-to-pay keywords</option>
+        <option value="india">100 India keywords</option>
+        <option value="other"></option>
+      </select>
+    </div>
+    <textarea id="keywords" placeholder="One keyword per line"></textarea>
+  </div>
+  <div class="settings">
+    <label>Country code <input id="country" value="IN" size="3" maxlength="2"></label>
+    <details>
+      <summary>Speed and depth</summary>
+      <div class="row"><label>Quick scan wait <input id="quickMin" type="number" min="5" value="5"> to <input id="quickMax" type="number" min="5" value="10"> seconds</label></div>
+      <div class="row"><label>Deep check wait <input id="waitMin" type="number" min="10" value="20"> to <input id="waitMax" type="number" min="10" value="40"> seconds</label></div>
+      <div class="row"><label>Deep check scrolls <input id="scrolls" type="number" min="1" max="30" value="8"></label></div>
+    </details>
+    <div class="row">
+      <button id="quick" class="primary">Quick scan all keywords</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+    <div class="row">
+      <button id="deep">Deep check ticked keywords</button>
+      <button id="saveVisible" title="Save the ads on the Ad Library tab you have open now">Save open Ad Library tab</button>
+    </div>
+  </div>
+  <div class="progress" aria-live="polite"><p id="status" class="status"></p></div>
+</section>
+
+<section class="sheet">
+  <div class="row between">
+    <h2>Saved keywords</h2>
+    <div class="row">
+      <button id="tickTop">Tick top 15</button>
+      <button id="exportSummary">Download summary CSV</button>
+      <button id="exportAds">Download all ads CSV</button>
+      <button id="clear" class="danger">Clear data</button>
+    </div>
+  </div>
+  <p class="hint">Score adds up how many ads a keyword has, how many have run 60+ and 180+ days, how many advertisers run 3 or more, and whether prices appear. Run a deep check before deciding.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th></th><th>Keyword</th><th>Score</th><th>Scan</th><th>Results</th><th>Ads read</th><th>Advertisers</th>
+        <th>60+ days</th><th>180+ days</th><th>Oldest (days)</th><th>3+ ads</th><th>Prices seen</th><th>Top advertisers</th><th>Checked</th>
+      </tr></thead>
+      <tbody id="summary"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<script src="keywords.js"></script>
+<script src="google-keywords.js"></script>
+<script src="facebook.js"></script>
+<script src="app.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

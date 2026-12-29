@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Draws the account book on the home page</title>
+<style>@font-face { font-family: Anek; src: url(AnekDevanagari.ttf); font-weight: 100 800; } body { margin: 0; font-family: Anek; }</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<canvas></canvas>
+<script type="module">
+  import { renderLedger } from "./scene.js";
+  import { renderFactory } from "./factory.js";
+  import { renderMenu } from "./menu.js";
+  import { renderSilk } from "./silk.js";
+  await document.fonts.load("600 46px Anek");
+  // The same numbers as SELLERS on the home page.
+  const sellers = [281, 219, 134, 108, 90, 74, 61, 42].map((days, n) => ({ name: `Seller ${n + 1}`, days }));
+  const canvas = document.querySelector("canvas"), ask = new URLSearchParams(location.search);
+  if (ask.has("menu")) renderMenu(canvas, { width: 960, height: 480 });
+  else if (ask.has("silk")) renderSilk(canvas, { width: 2400, height: 1000 });
+  else if (ask.has("factory")) renderFactory(canvas, { width: 2400, height: 960, front: ask.get("factory") === "front" });
+  else renderLedger(canvas, sellers, { width: 2200, height: 1358, showBars: ask.has("bars") });
+  document.title = "done";
+</script>

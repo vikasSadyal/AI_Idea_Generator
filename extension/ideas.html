@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Ideas</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="app.css">
+<script src="share.js"></script>
+<script src="only-site.js"></script>
+</head>
+<body>
+<nav id="tabs" class="tabs" aria-label="Main"></nav>
+<main>
+<header>
+  <div><h1>Ideas</h1>
+  <p>Generate ideas from the ads you saved, pick one, then shape and test it. Changes save by themselves.</p></div>
+  <button id="toSite" class="accent">Send to website</button>
+</header>
+
+<section class="source">
+  <button id="generate" class="primary">Generate ideas</button>
+  <div class="row"><label for="own">Add your own</label><input id="own" class="wide" placeholder="wedding invitation video"><button id="addOwn">Add idea</button></div>
+  <label>Use a research file <input id="file" type="file" accept=".json" class="file"></label>
+  <p id="status" class="status" aria-live="polite"></p>
+</section>
+
+<div class="split">
+  <section>
+    <div class="row between">
+      <h2>List <span id="count" class="muted"></span></h2>
+      <select id="filter" aria-label="Filter by status"><option value="">All except dropped</option><option>New</option><option>Shortlist</option><option>Testing</option><option>Building</option><option>Dropped</option></select>
+    </div>
+    <ul id="list" class="ideas"></ul>
+  </section>
+  <section id="builder"></section>
+</div>
+</main>
+
+<script src="facebook.js"></script>
+<script src="ideas-core.js"></script>
+<script src="ideas.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

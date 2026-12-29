@@ -1,26 +1,580 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* The letters sit high in their line (see layout.tsx), so buttons and fields have a little more padding on top. */
+/* Modelled on the bahi-khata, the Indian account book: cloth cover, bright marks, white pages. */
+/* Yellow, charcoal and light grey. To change the look, edit this list (the
+   gradients and shadows below follow it), then redraw the book with tools/ledger/render.py. */
+/* A big screen: room for larger words, so a full-height page has no gaps. */
+@custom-variant big (@media (min-width: 1280px) and (min-height: 820px));
+@theme {
+  /* Charcoal leads and yellow marks what to press or look at. */
+  --color-bright: #fdc302;
+  --color-accent: #ffd83a;
+  --color-page: #ffffff;
+  --color-paper: #ffffff;
+  /* Shades of charcoal: covers, dark areas, text, and pale backgrounds. */
+  --color-cover: #242223;
+  --color-cover-deep: #161415;
+  --color-night: #2d2b2c;
+  --color-ink: #0d0d0d;
+  --color-soft: #0d0d0d;
+  --color-tint: #ededed;
+  --color-line: #dedede;
+  --color-edge: #a6a6a6;
+  /* Boxes inside a white card, small marks, and dark gold for coloured words. */
+  --color-wash: #f7f7f7;
+  --color-lilac: #f2f2f2;
+  --color-cream: #f6f6f6;
+  --color-butter: #fff0b8;
+  --color-brand: #806000;
+  /* The sizes of AutoApply CV: 48px for a section, 72px for the top of the home page. */
+  --text-5xl: 2.5rem; --text-6xl: 3rem; --text-7xl: 4rem; --text-8xl: 5rem;
+  --font-sans: var(--font-inter), "Nirmala UI", system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html { color-scheme: light; scroll-behavior: smooth; font-size: calc(100% * var(--size)); }
+  html { background: var(--sheet); }
+  body { color: var(--color-ink); font-size: calc(17px * var(--size)); line-height: 1.5; }
+  /* The page's background: soft light in four corners. It stays still while you scroll. */
+  html::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse 55% 60% at 0 0, var(--corner-1), transparent), radial-gradient(ellipse 60% 70% at 100% 12%, var(--corner-2), transparent), radial-gradient(ellipse 60% 60% at 100% 100%, var(--corner-3), transparent), radial-gradient(ellipse 60% 70% at 0 92%, var(--corner-4), transparent), var(--sheet-2); }
+  h1, h2, h3 { letter-spacing: -.03em; }
+  h1 { letter-spacing: -.045em; }
+  h1, h2 { font-weight: 700; line-height: 1.08; text-wrap: balance; }
+  h3 { font-weight: 650; line-height: 1.25; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  :focus-visible { outline: 3px solid var(--focus, var(--color-cover)); outline-offset: 2px; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer components {
+  .cloth, .bg-night, .bg-cover { --focus: var(--color-accent); }
+  /* Buttons have soft corners. The main one is yellow with dark words, and light crosses it when you point at it.
+     The others are white with a thin line that glows. */
+  .btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: var(--color-paper); color: var(--color-ink); padding: 11px 20px 7px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--color-line), 0 1px 2px rgb(var(--shade) / .06), 0 4px 10px -6px rgb(var(--shade) / .25); transition: background-color .2s, box-shadow .2s, transform .2s; }
+  .btn::after { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 40%; background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--color-bright) 16%, transparent), transparent); transform: translateX(-120%); }
+  .btn:hover:not(:disabled)::after { transform: translateX(290%); transition: transform .65s ease-out; }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--color-edge), 0 0 0 4px color-mix(in srgb, var(--color-bright) 12%, transparent), 0 8px 18px -8px color-mix(in srgb, var(--color-cover) 45%, transparent); }
+  .btn:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+  .btn-lg { padding: 16px 28px 12px; font-size: calc(18px * var(--size)); }
+  .btn-main, .btn-accent { background: linear-gradient(to top, var(--main-low), var(--main-top)); color: var(--on-accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 0 0 1.4px var(--main-low), 0 10px 18px -10px color-mix(in srgb, var(--main-low) 80%, transparent); }
+  .btn-main::after, .btn-accent::after { background: linear-gradient(100deg, transparent, rgb(255 255 255 / .6), transparent); }
+  .btn-main:hover:not(:disabled), .btn-accent:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 0 0 1.4px var(--main-low), 0 0 0 5px color-mix(in srgb, var(--main-low) 25%, transparent), 0 14px 24px -10px color-mix(in srgb, var(--main-low) 90%, transparent); }
+  /* A card with a thick lower edge. .raised-link ones lift when pointed at. */
+  .raised { background-image: linear-gradient(var(--color-paper), color-mix(in srgb, var(--color-tint) 45%, var(--color-paper))); box-shadow: inset 0 1px 0 var(--edge-light), 0 0 0 1px var(--color-line), 0 5px 0 0 var(--color-line), 0 6px 0 0 var(--color-edge), 0 24px 30px -16px rgb(var(--shade) / .45); }
+  .raised-link { transition: transform .18s, box-shadow .18s; }
+  .raised-link:hover { transform: translateY(-5px); box-shadow: inset 0 1px 0 var(--edge-light), 0 0 0 1px var(--color-edge), 0 8px 0 0 var(--color-line), 0 9px 0 0 var(--color-edge), 0 36px 38px -18px rgb(var(--shade) / .55); }
+  /* A glossy charcoal tile or ball for icons. */
+  .gloss { background-image: radial-gradient(circle at 32% 12%, rgb(255 255 255 / .3), transparent 46%), linear-gradient(160deg, #4b4849, var(--color-cover-deep)); box-shadow: inset 0 -4px 6px rgb(0 0 0 / .3), 0 6px 10px -3px rgb(var(--shade) / .55); }
+  .gloss-neon { background-image: radial-gradient(circle at 32% 20%, rgb(255 255 255 / .85), transparent 45%), linear-gradient(160deg, #ffe680, #fdc302); box-shadow: inset 0 -4px 6px rgb(0 0 0 / .18), 0 6px 10px -3px rgb(var(--shade) / .5); }
+  /* Frosted glass: light on pale areas, dark on purple. .glass-bar keeps the blur on a layer of its own, so a menu inside it can blur the page too. */
+  .glass { background: linear-gradient(145deg, color-mix(in srgb, var(--color-paper) 82%, transparent), color-mix(in srgb, var(--color-paper) 50%, transparent)); backdrop-filter: blur(14px) saturate(1.5); box-shadow: inset 0 1px 0 var(--edge-light), inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 70%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-edge) 25%, transparent), 0 22px 34px -18px rgb(var(--shade) / .5); }
+  .glass-dark { background: linear-gradient(145deg, rgb(255 255 255 / .22), rgb(255 255 255 / .06)); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), inset 0 0 0 1px rgb(255 255 255 / .2), 0 24px 34px -16px rgb(0 0 0 / .5); }
+  .glass-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--color-paper) 78%, transparent); backdrop-filter: blur(16px) saturate(1.6); }
+  /* Backgrounds with depth, made only of gradients: light from above, darker edges and a glow in the corners. */
+  /* The user dashboard's main boxes, and the small ones inside them. */
+  html:has(.dash) { scroll-padding-top: 5rem; }
+  html:has(.dash)::before { background: var(--desk); }
+  .panel { background: var(--panel); }
+  .board { background: var(--color-paper); }
+  .stripes { background: repeating-linear-gradient(135deg, var(--color-edge) 0 2px, var(--color-lilac) 2px 7px); }
+  /* One soft shadow for each outer box and no outlines. Boxes inside another box are flat with a light fill. */
+  .board, .lift, .dash .sheet { box-shadow: 0 6px 18px -6px rgb(var(--shade) / .14); }
+  .lift-sm, .dash .raised { box-shadow: 0 4px 14px -6px rgb(var(--shade) / .14); }
+  /* All dashboard text is dark. Only the hint inside an empty box is lighter, so it isn't taken for typed text. */
+  .dash { --color-soft: var(--color-ink); }
+  .dash ::placeholder { color: var(--hint) !important; }
+  .dash .raised { background: var(--color-paper); }
+  .dash .raised-link:hover { box-shadow: 0 14px 28px -4px rgb(var(--shade) / .28); }
+  .tile { background: var(--color-cream); }
+  .dash .sheet { border-radius: 16px; }
+  /* Flat round buttons and icons: no gloss and no shadow of their own. */
+  .dash .gloss { background: var(--color-cover); box-shadow: none; }
+  .dash .gloss-neon { background: var(--color-accent); box-shadow: none; }
+  :is(.board, .lift, .sheet) .lift-sm { box-shadow: none; }
+  :is(.board, .lift, .sheet) .lift-sm:not(.bg-cover) { background-color: var(--color-cream) !important; }
+  .deep { position: relative; isolation: isolate; overflow: clip; background: radial-gradient(ellipse 60% 42% at 50% 0, color-mix(in srgb, var(--deep-glow) 75%, transparent), transparent), radial-gradient(ellipse 26% 62% at 0 34%, color-mix(in srgb, var(--color-night) 60%, transparent), transparent), radial-gradient(ellipse 26% 62% at 100% 34%, color-mix(in srgb, var(--color-night) 60%, transparent), transparent), linear-gradient(var(--deep-a), var(--deep-b) 46%, var(--deep-c) 82%, transparent); }
+  .deep-night { background: radial-gradient(ellipse 60% 75% at 100% 0, var(--night-b), transparent), radial-gradient(ellipse 55% 80% at 0 100%, var(--night-c), transparent), radial-gradient(ellipse 40% 50% at 78% 110%, var(--night-spot), transparent), linear-gradient(120deg, var(--night-a), var(--color-night)); }
+  .report-dark { background: radial-gradient(ellipse 60% 75% at 100% 0, var(--night-b), transparent), radial-gradient(ellipse 60% 80% at 0 100%, var(--night-c), transparent), linear-gradient(120deg, var(--night-a), var(--color-night)); }
+  .deep-pale { background: radial-gradient(ellipse 60% 80% at 0 0, var(--corner-1), transparent), radial-gradient(ellipse 60% 80% at 100% 100%, var(--corner-2), transparent), var(--sheet); }
+  /* The home page, header and footer use the whole width of the screen, with a small space at each side. */
+  .full { width: 100%; padding-inline: clamp(20px, 3vw, 64px); }
+  .proof { background: rgb(var(--shade) / .34); }
+  .title-3d { letter-spacing: -.025em; text-shadow: 0 1px 0 var(--title), 0 2px 0 var(--title), 0 3px 0 var(--title), 0 4px 0 var(--title), 0 5px 0 var(--title); }
+  .field { border: 1.5px solid var(--color-line); border-radius: 14px; background: linear-gradient(var(--color-lilac), var(--field) 45%); padding: 12px 14px 8px; font-weight: 500; box-shadow: inset 0 2px 4px rgb(var(--shade) / .06); transition: border-color .18s, background-color .18s, box-shadow .18s; }
+  .field:hover:not(:disabled, :focus) { border-color: var(--color-edge); }
+  .field:focus { border-color: var(--color-brand); background: var(--color-paper); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-bright) 25%, transparent); outline: none; }
+  .field::placeholder { color: var(--hint); opacity: 1; font-weight: 400; }
+  .field[type="number"] { appearance: textfield; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .field[type="number"]::-webkit-inner-spin-button, .field[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  /* Boxes to tick: they fill with charcoal and the tick grows in. */
+  input[type="checkbox"]:not(.sr-only) { appearance: none; flex: none; display: inline-grid; place-content: center; width: 26px; height: 26px; margin: 0; border: 2px solid var(--color-edge); border-radius: 9px; background: linear-gradient(var(--color-lilac), var(--color-paper) 60%); transition: border-color .18s, background-color .18s, box-shadow .18s; }
+  input[type="checkbox"]:not(.sr-only)::after { content: ""; width: 7px; height: 13px; margin-top: -3px; border: solid white; border-width: 0 3px 3px 0; border-radius: 1px; transform: rotate(45deg) scale(0); transition: transform .2s cubic-bezier(.3, 1.6, .6, 1); }
+  input[type="checkbox"]:not(.sr-only):hover:not(:disabled) { border-color: var(--color-cover); }
+  input[type="checkbox"]:not(.sr-only):checked { border-color: transparent; background: var(--color-cover) border-box; box-shadow: 0 4px 10px -3px color-mix(in srgb, var(--color-cover) 55%, transparent); }
+  input[type="checkbox"]:not(.sr-only):checked::after { transform: rotate(45deg) scale(1); }
+  input[type="checkbox"]:not(.sr-only):focus-visible { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-bright) 35%, transparent); }
+  input[type="checkbox"]:not(.sr-only):disabled { opacity: .45; }
+  @media (forced-colors: active) { input[type="checkbox"]:not(.sr-only) { appearance: auto; } input[type="checkbox"]:not(.sr-only)::after { content: none; } }
+  @media (prefers-reduced-motion: reduce) { input[type="checkbox"], input[type="checkbox"]::after { transition: none !important; } }
+  .tick { display: flex; align-items: center; gap: 12px; border-radius: 16px; background: var(--color-wash); padding: 11px 16px; font-weight: 600; cursor: pointer; transition: background-color .18s; }
+  .tick:hover { background: var(--color-lilac); }
+  .tick:has(:checked) { background: var(--color-butter); }
+  .tick > span { padding-top: 3px; line-height: 1.2; }
+  /* A stack of paper: two more sheets show along the bottom edge. */
+  .sheet { background: var(--color-paper); border-radius: 8px; box-shadow: 0 0 0 1px var(--color-line), 0 4px 0 -1px var(--color-paper), 0 4px 0 0 var(--color-line), 0 8px 0 -3px color-mix(in srgb, var(--color-tint) 45%, var(--color-paper)), 0 8px 0 -2px var(--color-line), 0 26px 34px -22px color-mix(in srgb, var(--color-night) 38%, transparent); }
+  /* Woven cloth with a line of stitching. */
+  .cloth { position: relative; background-color: var(--color-cover); background-image: linear-gradient(100deg, rgb(255 255 255 / .1), transparent 38%, rgb(0 0 0 / .24)), repeating-linear-gradient(0deg, rgb(0 0 0 / .16) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(255 255 255 / .06) 0 1px, transparent 1px 3px); }
+  .cloth-ink { background-color: var(--color-night); }
+  @media (width >= 48rem) {
+    .cloth { position: sticky; box-shadow: 8px 0 22px -10px color-mix(in srgb, var(--color-night) 55%, transparent); }
+    .cloth::after { content: ""; position: absolute; inset: 8px 6px 8px auto; border-right: 2px dashed color-mix(in srgb, var(--color-page) 70%, transparent); }
+  }
+  .bar-accent { background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent) 60%, white), var(--color-accent)); }
+  .bg-sun { background: linear-gradient(140deg, var(--sun-a), var(--sun-b)); }
+  /* Graphs: flat, rounded, one purple. Strong values are full colour and weak ones are pale. */
+  .bar-strong { background: linear-gradient(90deg, var(--bar-a), var(--bar-b)); }
+  .bar-weak { background: var(--bar-weak); }
+  .column { border-radius: 10px 10px 3px 3px; }
+  .column.bar-strong { background: linear-gradient(var(--bar-b), var(--bar-a)); }
+  /* A slider whose track fills up to the handle. --fill goes from 0 to 1. */
+  .slider { appearance: none; width: 100%; height: 26px; background: transparent; cursor: pointer; --track: linear-gradient(90deg, var(--bar-a), var(--bar-b)) 0 / calc(26px + (100% - 26px) * var(--fill)) 100% no-repeat, var(--color-tint); }
+  .slider::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: var(--track); }
+  .slider::-moz-range-track { height: 10px; border-radius: 99px; background: var(--track); }
+  .slider::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -8px; border: 5px solid white; border-radius: 50%; background: var(--color-bright); box-shadow: 0 0 0 1px var(--color-line), 0 4px 10px rgb(var(--shade) / .4); }
+  .slider::-moz-range-thumb { box-sizing: border-box; width: 26px; height: 26px; border: 5px solid white; border-radius: 50%; background: var(--color-bright); box-shadow: 0 0 0 1px var(--color-line), 0 4px 10px rgb(var(--shade) / .4); }
+  .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: calc(16px * var(--size)); }
+  .table th { position: sticky; top: 0; background: var(--color-tint); text-align: left; font-weight: 600; font-stretch: 88%; white-space: nowrap; }
+  .table th, .table td { padding: 9px 14px; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+  .table tbody tr:last-child td { border-bottom: 0; }
+  .table .num { text-align: right; font-variant-numeric: tabular-nums; }
+}
+
+/* The user dashboard is more compact than the website, so more fits on the screen. Text, spacing and buttons shrink together.
+   Phones keep larger text, because small boxes make an iPhone zoom in. */
+@media (width >= 48rem) {
+  html:has(.compact) { font-size: calc(13.5px * var(--size)); }
+  html:has(.compact) body { font-size: calc(14.5px * var(--size)); }
+  .compact .btn { padding: 8px 15px 5px; }
+  .compact .btn-lg { padding: 11px 21px 8px; font-size: calc(15.5px * var(--size)); }
+  .compact .field { padding: 9px 12px 6px; }
+  .compact .table { font-size: calc(14px * var(--size)); }
+}
+
+/* Dropdown lists: a round button that opens a white card. It is still the browser's own list, so the keyboard and
+   form sending work as usual. A browser that can't style the open list shows its own list under the same button. */
+select.field { border-color: var(--color-line); border-radius: 999px; padding-inline: 14px 12px !important; font-weight: 600; color: var(--color-ink); cursor: pointer; transition: background .18s; }
+select.field.w-full { border-radius: 12px; }
+select.field:hover:not(:disabled) { background: var(--color-tint); }
+select.field:disabled { cursor: default; opacity: .45; }
+@supports (appearance: base-select) {
+  select.field, select.field::picker(select) { appearance: base-select; }
+  select.field { display: inline-flex; align-items: center; gap: 10px; }
+  select.field.block, select.field.w-full { display: flex; }
+  select.field::picker-icon { content: ""; flex: none; width: 7px; height: 7px; margin: -7px 3px 0 auto; border: solid var(--color-brand); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .18s; }
+  select.field:open::picker-icon { transform: translateY(4px) rotate(225deg); }
+  select.field::picker(select) { min-width: max(anchor-size(width), 11rem); max-width: min(24rem, 92vw); max-height: 20rem; margin-block: 6px; padding: 6px; border: 0; border-radius: 16px; background: var(--color-paper); color: var(--color-ink); box-shadow: 0 14px 34px -8px rgb(var(--shade) / .32); }
+  select.field:open::picker(select) { animation: show .15s ease-out; }
+  select.field option { display: flex; align-items: center; gap: 12px; min-height: 0; padding: 9px 12px 6px; border-radius: 10px; font-weight: 500; line-height: 1.35; white-space: normal; cursor: pointer; }
+  select.field option:is(:hover, :focus-visible) { background: var(--color-tint); outline: none; }
+  select.field option:checked { background: var(--color-butter); font-weight: 700; }
+  select.field option:checked:is(:hover, :focus-visible) { background: var(--color-accent); color: var(--on-accent); }
+  select.field option::checkmark { content: ""; order: 1; flex: none; width: 6px; height: 11px; margin: -5px 4px 0 auto; border: solid var(--color-brand); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+}
+@media (prefers-reduced-motion: reduce) { select.field, select.field::picker-icon { transition: none; } select.field:open::picker(select) { animation: none; } }
+
+/* The mouse pointer is a bulb, and it glows over anything you can click. Its tip is the click point (the two numbers).
+   Boxes you type in keep the normal typing cursor. A browser that can't show it uses its own pointer. */
+@media (pointer: fine) {
+  html, label, button:disabled, select.field:disabled { cursor: url("/bulb.svg") 7 7, auto; }
+  a[href], button:not(:disabled), summary, select.field:not(:disabled), select.field option, .slider, .cursor-pointer, label:has(> :is([type="checkbox"], [type="radio"])), :is([type="checkbox"], [type="radio"], [type="file"]):not(:disabled) { cursor: url("/bulb-on.svg") 7 7, pointer; }
+}
+
+/* The lines of light around the bulb when you click (components/ClickGlow.tsx). */
+.click-glow { position: fixed; z-index: 999; width: 72px; height: 72px; margin: -29px 0 0 -29px; pointer-events: none; animation: click-glow .5s ease-out both; }
+@keyframes click-glow { from { transform: scale(.55); opacity: 0; } 25% { opacity: 1; } 60% { opacity: 1; } to { transform: scale(1.1); opacity: 0; } }
+
+/* The scroll bar: a purple pill on a pale track, and thinner in boxes inside the page. */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 99px; background: var(--color-edge); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-cover); }
+textarea::-webkit-scrollbar { width: 10px; }
+textarea::-webkit-scrollbar-track { border-radius: 99px; background: var(--color-tint); }
+textarea::-webkit-scrollbar-thumb { background: var(--color-bright); }
+:is(html, body)::-webkit-scrollbar { width: 14px; }
+:is(html, body)::-webkit-scrollbar-track { background: var(--color-tint); }
+:is(html, body)::-webkit-scrollbar-thumb { min-height: 48px; border: 3px solid var(--color-tint); background: linear-gradient(var(--bar-b), var(--bar-a)); }
+:is(html, body)::-webkit-scrollbar-thumb:hover { background: linear-gradient(var(--color-bright), var(--color-cover-deep)); }
+@supports not selector(::-webkit-scrollbar) { html { scrollbar-color: var(--color-bright) var(--color-tint); } }
+
+/* Home page motion. Everything here moves with transform or opacity, which the graphics chip does by itself. */
+@keyframes slide { to { transform: translateX(-50%); } }
+@keyframes rise { from { transform: translateY(100%); } }
+@keyframes rise-in { from { transform: translateY(-100%); } }
+@keyframes show { from { opacity: 0; } }
+@keyframes hide { to { opacity: 0; } }
+@keyframes stand { from { transform: rotateX(38deg) scale(.86); } }
+@keyframes unfold { from { transform: perspective(900px) translateY(-10px) rotateX(-12deg); opacity: 0; } }
+
+.slide { animation: slide 70s linear infinite; }
+.slide:hover, .slide:focus-within { animation-play-state: paused; }
+.unfold { transform-origin: top; animation: unfold .2s ease-out; }
+
+/* The keyword factory. One unit of the 3D scene is 6.2cqw wide, and cards move one unit a second.
+   Each card is 3 seconds behind the next; the whole line repeats every 21 seconds. */
+@keyframes ride { from { transform: translateX(-65cqw); } to { transform: translateX(65cqw); } }
+@keyframes ride-weak {
+  from { transform: translateX(-65cqw); }
+  70.5% { transform: translateX(26.65cqw); animation-timing-function: cubic-bezier(.5, 0, 1, .7); }
+  74.5% { transform: translate(28.6cqw, 17cqw) rotate(9deg); opacity: 1; }
+  74.6%, to { transform: translate(28.6cqw, 17cqw) rotate(9deg); opacity: 0; }
+}
+@keyframes trap {
+  0%, 12.6%, 18.4%, 55.4%, 61.2%, 84%, 89.8%, to { transform: none; }
+  13.8%, 16.8%, 56.6%, 59.6%, 85.2%, 88.2% { transform: rotate(var(--swing)); }
+}
+@keyframes cleats { to { transform: translateX(3.84cqw); } }
+@keyframes beam { to { transform: translateX(21cqw); } }
+@keyframes read { 0%, 42.8%, 57.2%, to { opacity: 0; } 43.4%, 56.6% { opacity: 1; } }
+@keyframes fill { 0%, 43.4% { transform: scaleX(0); } 49%, to { transform: none; } }
+@keyframes mark { 0%, 50.5% { opacity: 0; } 51.5%, to { opacity: 1; } }
+.factory { --card-top: 47.2%; --belt-top: 58.6%; --belt-tall: 6.8%; --screen-top: 24.3%; --screen-tall: 18.8%; position: relative; left: 50%; width: 100%; min-width: 1100px; aspect-ratio: 2.5; translate: -50% 0; overflow: hidden; container-type: inline-size; content-visibility: auto; }
+.factory i { position: absolute; display: block; }
+.ride { position: absolute; left: 43.8%; top: var(--card-top); width: 12.4cqw; height: 5.9cqw; display: grid; align-content: center; padding: .7cqw 3.6cqw .3cqw 1cqw; border-radius: .7cqw; background: linear-gradient(var(--color-paper), var(--color-tint)); color: var(--color-ink); font-size: calc(1.2cqw * var(--type, 1)); font-weight: 650; line-height: 1.1; box-shadow: inset 0 0 0 1px var(--color-edge), 0 .5cqw .6cqw -.3cqw rgb(22 1 45 / .55); animation: ride 21s linear calc(var(--n) * -3s - 1.5s) infinite; }
+.ride-weak { animation-name: ride-weak; }
+.ride b { position: absolute; right: .7cqw; top: 1.6cqw; width: 2.7cqw; height: 2.7cqw; display: grid; place-items: center; padding-top: .3cqw; border-radius: 50%; font-size: 1.3cqw; animation: mark 21s linear calc(var(--n) * -3s - 1.5s) infinite; }
+.belt { position: absolute; top: var(--belt-top); height: var(--belt-tall); overflow: hidden; }
+.belt-in { left: 0; right: 30.6%; } .belt-out { left: 88.4%; right: 0; }
+.belt i { inset: 0 0 0 -4cqw; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-edge) 35%, transparent) 0 .22cqw, transparent .22cqw 3.84cqw); animation: cleats .62s linear infinite; }
+.trap { top: var(--belt-top); width: 8.1%; height: var(--belt-tall); background: linear-gradient(color-mix(in srgb, var(--color-cover) 65%, #888), var(--color-cover-deep) 80%, var(--color-tint) 80%); box-shadow: inset 0 0 0 1px rgb(22 1 45 / .4); animation: trap 21s linear -1.5s infinite; }
+.trap-left { left: 70.5%; transform-origin: 0 50%; --swing: 82deg; } .trap-right { left: 78.6%; transform-origin: 100% 50%; --swing: -82deg; }
+.factory .beam { left: 38.6%; top: var(--card-top); width: 2cqw; height: 7cqw; background: linear-gradient(90deg, transparent, rgb(255 216 58 / .4) 45%, #fffbe6 49% 51%, rgb(255 216 58 / .4) 55%, transparent); animation: beam 1.5s ease-in-out infinite alternate; }
+.screen { position: absolute; left: 36.6%; right: 36.6%; top: var(--screen-top); height: var(--screen-tall); color: white; font-size: calc(1.1cqw * var(--type, 1)); line-height: 1.15; }
+.screen > div { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr auto; align-content: center; gap: .35cqw 1cqw; padding: .6cqw 1.5cqw .2cqw; opacity: 0; animation: read 21s linear calc(var(--n) * -3s - 1.5s) infinite; }
+.screen strong { align-self: end; font-size: calc(1.65cqw * var(--type, 1)); font-weight: 700; font-stretch: 85%; }
+.screen em { font-size: 3.1cqw; line-height: .85; font-style: normal; font-weight: 800; font-stretch: 80%; text-align: right; }
+.screen u { position: relative; grid-column: 1 / -1; height: .75cqw; background: rgb(255 255 255 / .16); }
+.screen u i { inset-block: 0; left: 0; transform-origin: left; animation: fill 21s ease-out calc(var(--n) * -3s - 1.5s) infinite; }
+
+/* Phones see the scanner and the bin, with larger writing. */
+@media (width < 40rem) { .factory { --type: 1.22; min-width: 920px; translate: -56.6% 0; } }
+
+/* The bars rise one after another. Each strip slides up while its picture slides down, so the picture stays still. */
+.ledger-strip { position: absolute; inset-block: 0; overflow: hidden; }
+.ledger-strip > div { height: 100%; }
+.ledger-strips { display: none; }
+
+/* Three texts in one place, shown for 3 seconds each. Pointing at them stops the change. */
+@keyframes swap { from { opacity: 0; } 3.5%, 31% { opacity: 1; } 33.4%, to { opacity: 0; } }
+/* Sections of the home page that are off the screen are not drawn. */
+.home > main > section { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+.turns { display: grid; }
+.turns > span { grid-area: 1 / 1; align-self: center; opacity: 0; animation: swap 9s calc(var(--n) * 3s - .3s) infinite; }
+.turns:hover > span { animation-play-state: paused; }
+
+/* The AI helpers in the hero. Each spark moves sideways while its dot moves down; components/Minds.tsx gives both easings. */
+@keyframes run { to { transform: translateX(var(--run)); } }
+@keyframes drop { to { transform: translateY(var(--drop)); } }
+.mind { display: grid; place-items: center; width: 64px; height: 64px; margin: -32px; border-radius: 50%; background: radial-gradient(circle at 34% 24%, white 38%, color-mix(in srgb, var(--color-bright) 28%, white)); color: var(--color-bright); box-shadow: inset 0 -5px 8px color-mix(in srgb, var(--color-bright) 30%, transparent), 0 0 0 7px rgb(255 255 255 / .2), 0 5px 0 7px rgb(var(--shade) / .3), 0 22px 26px -6px rgb(var(--shade) / .7); }
+.mind svg { width: 32px; }
+.spark { position: absolute; animation: run 3.6s infinite; }
+.spark b { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 8px 2px rgb(255 216 58 / .6); animation: drop 3.6s infinite; }
+
+/* The radar. Its light turns once in 6 seconds, and each subject flashes as the light passes over it. */
+@keyframes blip { from, 4% { opacity: 1; } 60%, to { opacity: .65; } }
+.radar-box { width: min(100%, 640px); margin-inline: auto; }
+.radar { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: repeating-radial-gradient(circle closest-side, transparent 0 24.4%, rgb(255 255 255 / .5) 24.6% 25%), linear-gradient(rgb(255 255 255 / .3), rgb(255 255 255 / .3)) 50% / 1px 100% no-repeat, linear-gradient(rgb(255 255 255 / .3), rgb(255 255 255 / .3)) 50% / 100% 1px no-repeat, radial-gradient(var(--color-cover), var(--color-night)); box-shadow: inset 0 10px 30px rgb(0 0 0 / .5), 0 0 0 8px var(--color-tint), 0 0 0 9px var(--color-line), 0 10px 0 9px var(--color-edge), 0 50px 50px -18px rgb(var(--shade) / .65); }
+.radar-light { background: repeating-radial-gradient(circle closest-side, transparent 0 24.4%, var(--color-line) 24.6% 25%), radial-gradient(white, #f2f2f2); box-shadow: 0 0 0 6px white, 0 0 0 7px var(--color-line), 0 24px 30px -16px rgb(var(--shade) / .4); }
+.radar-light .radar-sweep { background: conic-gradient(transparent 72%, rgb(253 195 2 / .6)); }
+.radar-sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 72%, rgb(255 216 58 / .55)); animation: turn 6s linear infinite; }
+.blip { position: absolute; display: block; animation: blip 6s linear infinite; }
+.blip b { position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; box-shadow: 0 0 10px 2px rgb(255 216 58 / .5); }
+.blip > span { position: absolute; top: 9px; translate: -50% 0; white-space: nowrap; color: white; font-size: clamp(12.5px, 2.6vw, 15px); line-height: 1.2; }
+.radar-box:has(:checked) :is(.radar-sweep, .blip) { animation-play-state: paused; }
+
+/* The footer's big wheel and balloon. */
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes float { to { transform: translateY(-14px); } }
+.wheel { animation: turn 60s linear infinite; }
+.balloon { animation: float 5s ease-in-out infinite alternate; }
+
+/* Lies back like a page on a desk and stands up as you scroll. Older browsers show it upright. */
+@supports (animation-timeline: view()) {
+  .ledger { view-timeline: --ledger; }
+  .ledger-strips { display: block; animation: hide linear both; animation-timeline: --ledger; animation-range: cover 58% cover 58.2%; }
+  .ledger-whole { animation: show linear both; animation-timeline: --ledger; animation-range: cover 58% cover 58.2%; }
+  .ledger-strip, .ledger-strip > div { animation: rise ease-out both; animation-timeline: --ledger; animation-range: cover calc(18% + var(--n) * 2.5%) cover calc(38% + var(--n) * 2.5%); }
+  .ledger-strip > div { animation-name: rise-in; }
+  .stand { transform-origin: bottom; animation: stand linear both; animation-timeline: --stand; animation-range: entry 0% cover 50%; }
+  .stand-frame { perspective: 1400px; view-timeline: --stand; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .unfold, .stand, .ledger-whole, .wheel, .balloon { animation: none; }
+  .radar-sweep, .blip { animation: none; }
+  .raised-link:hover, .btn:is(:hover, :active):not(:disabled) { transform: none; }
+  .btn:hover:not(:disabled)::after { transform: translateX(-120%); }
+  .spark, .turns > span:not(:first-child) { display: none; }
+  .turns > span { animation: none; opacity: 1; }
+  .factory * { animation-play-state: paused; }
+  .ledger-strips { display: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- Colour, size, and light or dark ----------
+   Everybody can choose these in the "Look" pop-up (components/Look.tsx). The choice is three marks on <html>:
+   data-color (google, or own with --pick), data-mode (dark), and --size. Without a choice pages are white, with yellow and charcoal. The pop-up is hidden now (LOOK_ON in lib/lookstart.ts). */
+@layer base {
+  html {
+    --size: 1; --shade: 22 20 21; --title: #161415; --on-accent: #2d2b2c; --hint: #615d5b; --shine: .75; --edge-light: white; --field: white;
+    --sheet: white; --sheet-2: white; --corner-1: transparent; --corner-2: transparent; --corner-3: transparent; --corner-4: transparent; --desk: white; --panel: white; --sky: transparent;
+    --btn-low: #f2f2f2; --btn-rim: #b8b8b8; --main-top: #ffd83a; --main-low: #fdc302; --sun-a: #fff3c4; --sun-b: #ffe071;
+    --bar-a: #f2b400; --bar-b: #ffd83a; --bar-weak: #cccccc;
+    --deep-a: #161415; --deep-b: #242223; --deep-c: #3a3738; --deep-glow: #3a3738; --night-a: #161415; --night-b: rgb(253 195 2 / .16); --night-c: #3a3738; --night-spot: rgb(253 195 2 / .2);
+  }
+  /* The four Google Chrome colours: blue leads, and red, yellow and green mark things in turn. */
+  html:where([data-color="google"]) {
+    --color-bright: #1a73e8; --color-accent: #fbbc04; --color-page: #e8f0fe; --color-cover: #1967d2; --color-cover-deep: #174ea6; --color-night: #0b2a63; --color-brand: #1967d2;
+    --color-ink: #202124; --color-soft: #3c4043; --color-tint: #e0ebfd; --color-line: #aecbfa; --color-edge: #669df6; --color-wash: #f1f6fe; --color-lilac: #e8f0fe; --color-cream: #fef7e0; --color-butter: #feefc3;
+    --shade: 11 42 99; --title: #0b2a63; --on-accent: #202124; --hint: #5f6368; --field: #f8fbff;
+    --sheet: #e8f0fe; --sheet-2: #f3f7ff; --corner-1: #fef3cf; --corner-2: #c3d9fd; --corner-3: #fadbd7; --corner-4: #cdebd5; --desk: #e4e8ef; --panel: #f6f8fc; --sky: #aecbfa;
+    --btn-low: #d2e3fc; --btn-rim: #8ab4f8; --main-top: #4c8df6; --main-low: #1558c0; --sun-a: #fde293; --sun-b: #fbbc04;
+    --bar-a: #1967d2; --bar-b: #4285f4; --bar-weak: #aecbfa;
+    --deep-a: #174ea6; --deep-b: #1a62cf; --deep-c: #4285f4; --deep-glow: #4285f4; --night-a: #123f8c; --night-b: #1a62cf; --night-c: #1558c0; --night-spot: transparent;
+  }
+  /* Any other colour: every shade is worked out from --pick, at a fixed lightness, so words can always be read. */
+  @supports (color: oklch(from red l c h)) {
+    html[data-color="own"] {
+      --color-bright: oklch(from var(--pick) .55 c h); --color-page: oklch(from var(--pick) .94 calc(c * .2) h); --color-cover: oklch(from var(--pick) .43 c h); --color-cover-deep: oklch(from var(--pick) .34 calc(c * .9) h); --color-night: oklch(from var(--pick) .23 calc(c * .55) h); --color-brand: oklch(from var(--pick) .43 c h);
+      --color-ink: oklch(from var(--pick) .2 calc(c * .25) h); --color-soft: oklch(from var(--pick) .36 calc(c * .3) h); --color-tint: oklch(from var(--pick) .92 calc(c * .22) h); --color-line: oklch(from var(--pick) .83 calc(c * .4) h); --color-edge: oklch(from var(--pick) .64 calc(c * .7) h);
+      --color-wash: oklch(from var(--pick) .97 calc(c * .08) h); --color-lilac: oklch(from var(--pick) .95 calc(c * .13) h);
+      --shade: 30 30 45; --title: oklch(from var(--pick) .23 calc(c * .55) h); --on-accent: #202124; --hint: oklch(from var(--pick) .48 calc(c * .2) h); --field: oklch(from var(--pick) .985 calc(c * .05) h);
+      --sheet: oklch(from var(--pick) .9 calc(c * .3) h); --sheet-2: oklch(from var(--pick) .94 calc(c * .18) h); --corner-2: oklch(from var(--pick) .8 calc(c * .5) h); --corner-4: oklch(from var(--pick) .84 calc(c * .4) h); --desk: oklch(from var(--pick) .92 calc(c * .06) h); --panel: oklch(from var(--pick) .972 calc(c * .04) h); --sky: oklch(from var(--pick) .8 calc(c * .5) h);
+      --btn-low: oklch(from var(--pick) .88 calc(c * .32) h); --btn-rim: oklch(from var(--pick) .72 calc(c * .6) h); --main-top: oklch(from var(--pick) .6 c h); --main-low: oklch(from var(--pick) .4 c h);
+      --bar-a: oklch(from var(--pick) .45 c h); --bar-b: oklch(from var(--pick) .64 c h); --bar-weak: oklch(from var(--pick) .81 calc(c * .5) h);
+      --deep-a: oklch(from var(--pick) .36 c h); --deep-b: oklch(from var(--pick) .43 c h); --deep-c: oklch(from var(--pick) .56 c h); --deep-glow: oklch(from var(--pick) .54 c h); --night-a: oklch(from var(--pick) .3 calc(c * .85) h); --night-b: oklch(from var(--pick) .44 c h); --night-c: oklch(from var(--pick) .38 c h);
+    }
+  }
+  /* Two colours: the gradient's own top (--g1) and bottom (--g2) on big areas, buttons and graphs. Where white words sit, the light end is held back. */
+  @supports (color: oklch(from red l c h)) {
+    html[data-duo] {
+      --color-bright: oklch(from var(--g1) min(l, .56) c h); --main-top: oklch(from var(--g1) min(l, .6) c h); --main-low: oklch(from var(--g2) clamp(.3, l, .42) c h);
+      --bar-a: oklch(from var(--g2) max(l, .4) c h); --bar-b: var(--g1);
+      --deep-a: oklch(from var(--g2) clamp(.25, l, .4) c h); --deep-b: oklch(from var(--pick) min(l, .47) c h); --deep-c: oklch(from var(--g1) min(l, .66) c h); --deep-glow: oklch(from var(--pick) min(l, .5) c h);
+      --night-a: oklch(from var(--g2) min(l, .33) c h); --night-b: oklch(from var(--g1) min(l, .5) c h); --night-c: oklch(from var(--g2) clamp(.3, l, .42) c h);
+    }
+  }
+  /* Dark: only on a screen, so a printed report stays white. It mixes the chosen colour into dark grey. */
+  @media screen {
+    html[data-mode="dark"] {
+      color-scheme: dark;
+      --color-paper: color-mix(in srgb, var(--color-cover) 9%, #201f26); --color-ink: #f4f2f8; --color-soft: #d5d0e0; --color-brand: color-mix(in oklab, var(--color-bright) 45%, white);
+      --color-page: color-mix(in srgb, var(--color-cover) 14%, #1a191f); --color-tint: color-mix(in srgb, var(--color-bright) 26%, #26242d); --color-line: color-mix(in srgb, var(--color-bright) 32%, #3a3843); --color-edge: color-mix(in srgb, var(--color-bright) 55%, #6a6776);
+      --color-wash: color-mix(in srgb, var(--color-cover) 14%, #2a2931); --color-lilac: color-mix(in srgb, var(--color-cover) 22%, #302e38); --color-cream: #322b19; --color-butter: #4a3b14;
+      --shade: 0 0 0; --hint: #aaa4b8; --shine: .1; --edge-light: rgb(255 255 255 / .1); --field: var(--color-wash);
+      --sheet: color-mix(in srgb, var(--color-cover) 14%, #17161b); --sheet-2: color-mix(in srgb, var(--color-cover) 9%, #17161b); --corner-1: rgb(255 216 58 / .07); --corner-2: color-mix(in srgb, var(--color-bright) 22%, transparent); --corner-3: rgb(255 216 58 / .06); --corner-4: color-mix(in srgb, var(--color-bright) 16%, transparent);
+      --desk: #121116; --panel: color-mix(in srgb, var(--color-cover) 7%, #18171c); --sky: color-mix(in srgb, var(--color-bright) 40%, transparent); --btn-low: color-mix(in srgb, var(--color-bright) 30%, #2a2831); --btn-rim: color-mix(in srgb, var(--color-bright) 45%, #4a4755); --bar-weak: color-mix(in srgb, var(--color-bright) 45%, #57545f);
+    }
   }
 }
+/* In a two-colour look the dashboard lies on the gradient itself. No words sit on it. */
+html[data-duo]:has(.dash)::before { background: linear-gradient(150deg, var(--g1), var(--pick) 50%, var(--g2)); }
+/* Yellow stays yellow in the dark, so on it words, small boxes and icons keep their light-mode colours. */
+@media screen {
+  html[data-mode="dark"] :is(.bg-sun, .bar-accent, .bg-accent, .gloss-neon) { --color-ink: #202124; --color-soft: #202124; --color-paper: white; --color-tint: #fff3cd; --color-line: #b98500; --color-brand: var(--color-cover); --color-cream: #fff7df; --color-butter: #fff0bd; --color-wash: white; --color-lilac: white; --btn-low: #f1f1f4; --shine: .75; --hint: #57545f; }
+  html[data-mode="dark"] :is(.bg-sun, .bar-accent, .bg-accent):not([class*="text-"]) { color: #202124; }
+  html[data-mode="dark"] :is(.bg-sun, .bar-accent, .bg-accent) .btn:not(.btn-main, .btn-accent) { color: #202124; }
+}
+html[data-mode="dark"] :is(.board, .lift, .dash .sheet, .lift-sm) { box-shadow: 0 6px 18px -6px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(255 255 255 / .06); }
+html[data-color="google"] {
+  .glass-bar::after { content: ""; position: absolute; inset: auto 0 -1px; height: 4px; background: linear-gradient(90deg, #4285f4 25%, #ea4335 0 50%, #fbbc04 0 75%, #34a853 0); }
+  .four > :nth-child(4n+1) { background: #4285f4; color: white; }
+  .four > :nth-child(4n+2) { background: #ea4335; color: white; }
+  .four > :nth-child(4n+3) { background: #fbbc04; color: #202124; }
+  .four > :nth-child(4n) { background: #34a853; color: white; }
+  .four-text > :nth-child(3n+1) :is(svg, .text-brand) { color: light-dark(#1967d2, #8ab4f8); }
+  .four-text > :nth-child(3n+2) :is(svg, .text-brand) { color: light-dark(#d93025, #f28b82); }
+  .four-text > :nth-child(3n) :is(svg, .text-brand) { color: light-dark(#188038, #81c995); }
+  .four-top > * { border-top: 6px solid #4285f4; }
+  .four-top > :nth-child(4n+2) { border-color: #ea4335; }
+  .four-top > :nth-child(4n+3) { border-color: #fbbc04; }
+  .four-top > :nth-child(4n) { border-color: #34a853; }
+}
+/* The second colour of a big title (components/Duo.tsx). With other colours or in the dark it is only thin. */
+.duo { font-style: normal; font-weight: 300; color: var(--color-brand); }
+html:is([data-color], [data-mode="dark"]) .duo { color: inherit; }
+.night .duo { color: var(--color-accent); }
+/* .slant marks the public website (app/(site)/layout.tsx). */
+.slant :is(h1, h2) { font-weight: 800; }
+/* Round buttons and soft, round cards. */
+:is(.slant, .bar-fit, .dash) .btn { border-radius: 999px; }
+.slant .raised { border-radius: 22px; background: var(--color-paper); box-shadow: 0 4px 22px -8px rgb(var(--shade) / .2); }
+.slant .raised-link:hover { box-shadow: 0 20px 34px -14px rgb(var(--shade) / .34); }
+.btn-dark { background: rgb(255 255 255 / .12); color: white; box-shadow: none; }
+/* Dark areas: the boxes on the public pages, the left of the login screen and the footer. */
+.night { position: relative; isolation: isolate; overflow: clip; color: white; --focus: var(--color-accent); background: radial-gradient(rgb(255 255 255 / .07) 1px, transparent 1.2px) 0 0 / 22px 22px, radial-gradient(ellipse 50% 70% at 85% 0, rgb(253 195 2 / .13), transparent), radial-gradient(ellipse 45% 60% at 0 100%, rgb(255 255 255 / .05), transparent), var(--color-night); }
+.night-box { width: auto; margin: 1.5rem clamp(12px, 2.4vw, 52px); border-radius: 28px; box-shadow: 0 34px 50px -30px rgb(var(--shade) / .7); }
+.night .glass-dark { background: rgb(255 255 255 / .08); backdrop-filter: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.bento { background: radial-gradient(circle at 50% 60%, var(--color-tint), transparent 65%); }
+.night .bento { background: radial-gradient(circle at 50% 60%, rgb(255 216 58 / .28), transparent 65%); }
+/* The night sky of the "Stop guessing" box: four sizes of stars, and they glimmer. */
+.sky { background: radial-gradient(ellipse 60% 55% at 50% 0, rgb(253 195 2 / .16), transparent), #121011; }
+.sky::before, .sky::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 12% 22%, white 1px, transparent 1.6px) 0 0 / 260px 190px, radial-gradient(circle at 70% 60%, white 1.2px, transparent 1.9px) 0 0 / 340px 260px, radial-gradient(circle at 40% 85%, rgb(255 255 255 / .6) .8px, transparent 1.4px) 0 0 / 150px 130px; opacity: .7; }
+.sky::after { background-position: 90px 70px, 170px 40px, 60px 30px; animation: glimmer 5s ease-in-out infinite alternate; }
+@keyframes glimmer { to { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .sky::after { animation: none; } }
+.big-name { overflow: hidden; margin-top: 1rem; text-align: center; white-space: nowrap; font-size: 14.2vw; font-weight: 800; font-style: normal; letter-spacing: -.05em; line-height: 1.05; color: transparent; -webkit-text-stroke: 1.5px rgb(0 0 0 / .13); user-select: none; }
+.hero-art { position: relative; width: min(100%, 520px, 62dvh); aspect-ratio: 1; margin-inline: auto; }
+.hero-tile { position: absolute; display: grid; place-items: center; width: 15%; aspect-ratio: 1; border-radius: 26%; background: white; box-shadow: 0 0 0 1.5px var(--color-line), 0 5px 0 1px var(--color-line), 0 20px 24px -10px rgb(var(--shade) / .35); rotate: var(--lean); animation: float 7s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .hero-tile { animation: none; } }
+@media (width < 64rem) { .hero-art { width: min(82%, 340px); } }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* White: our own look, and what everybody sees until they choose another colour. Pages are white with fine
+   dots. Purple and blue areas (.deep, .airy) turn white too, so "white" words inside them turn dark. */
+@media screen {
+  html:not([data-color], [data-mode="dark"]) {
+    --sheet: white; --sheet-2: white; --corner-1: transparent; --corner-2: transparent; --corner-3: transparent; --corner-4: transparent; --desk: white; --panel: white; --sky: transparent;
+    /* Pure white with fine grey dots. On the public pages components/Dots.tsx draws the same dots and moves them. */
+    &::before, &:has(.dash)::before { background: radial-gradient(rgb(0 0 0 / .1) 1px, transparent 1.2px) 0 0 / 22px 22px, white; will-change: transform; }
+    .deep, .deep-pale, .airy { --color-white: var(--color-ink); --focus: var(--color-cover); background: transparent; }
+    header .airy { background: white; }
+    /* Glass on white looks the same without its blur, and a page without blur scrolls much more easily. */
+    .glass-bar::before { background: white; backdrop-filter: none; }
+    .glass, .glass-dark, .airy, .deep form { backdrop-filter: none; }
+    :is(.deep, .airy) .text-accent:not(.gloss, .screen *), .airy a:hover { color: var(--color-brand); }
+    :is(.deep, .airy) :is(.gloss, .btn, .keep-dark, .raised, .sheet) { --color-white: white; }
+    .deep .glass-dark, .proof { background: white; box-shadow: 0 0 0 1px var(--color-line), 0 14px 28px -14px rgb(var(--shade) / .3); }
+    .deep li .bg-night { background: white; }
+    .deep form { box-shadow: 0 0 0 1px var(--color-edge), 0 5px 0 1px var(--color-line), 0 26px 34px -18px rgb(var(--shade) / .4); }
+    .title-3d { --color-white: var(--color-cover); }
+    .title-3d .duo { color: var(--color-night); text-shadow: 0 1px 0 #dedede, 0 2px 0 #dedede, 0 3px 0 #dedede, 0 4px 0 #dedede, 0 5px 0 #dedede; }
+    :is(.deep, .airy) [class*="bg-white/1"] { background: var(--color-lilac); }
+    .tunnel { stroke: var(--bar-b); }
+    .panel:not(main) { box-shadow: 0 4px 18px -4px rgb(var(--shade) / .16); }
+    main.panel { background: transparent; }
+    /* Sections take turns: dots, then plain white, so you see where the next one starts. The home page has dark boxes for that. */
+    main > .full + .full > section.mt-14:nth-child(even):not(.bg-paper) { border-image: linear-gradient(white 0 0) fill 0 / 0 / 1.75rem 100vw; }
+  }
+}
+/* The header has no room for larger words on small screens, so there it keeps its size. */
+@media (width < 90rem) { .bar-fit { zoom: calc(1 / var(--size)); } }
+/* The drawing of the factory comes in purple and in blue. For any other colour it is grey. */
+.pic-blue { display: none; }
+html[data-color="google"] { .pic-blue { display: block; } .pic-purple { display: none; } }
+html[data-color="own"] .pic-purple { filter: grayscale(1); }
+
+/* Printing an idea, or saving it as PDF, shows only its report. */
+@media print {
+  @page { margin: 10mm; }
+  html { background: white; }
+  html::before { display: none; }
+  nav, .no-print { display: none !important; }
+  /* Nothing around the report takes room on paper. */
+  :has(.report) { margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; min-height: 0 !important; }
+}
+/* Also used while the report is measured, just before it is printed. */
+.report { font-size: 8pt; line-height: 1.35; print-color-adjust: exact; }
+.report :is(h2, p) { break-inside: avoid; }
+.report h2 { break-after: avoid; }
+
+/* The locked report. Each tile rises in turn, its drawing builds itself, then it keeps moving slowly.
+   Every loop is the same 7 seconds. Only small shapes move, and nothing moves for people who ask for less motion. */
+.score-arc { stroke-dashoffset: 35; }
+.pv svg * { transform-box: fill-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .pv { --ease: cubic-bezier(.2, .8, .2, 1); animation: pv-rise .7s var(--ease) var(--turn, 0s) backwards; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+  .pv svg { transition: transform .5s var(--ease); transform-origin: 0 100%; }
+  .pv:hover { transform: translateY(-5px); box-shadow: 0 16px 28px -14px rgb(74 0 168 / .45); }
+  .pv:hover svg { transform: scale(1.05); }
+  .pv-score svg { transform-origin: 50% 50%; }
+  .pv-score::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .22), transparent); transform: translateX(-190%) skewX(-14deg); animation: pv-shine 7s ease-in-out 1.6s infinite; }
+  .score-arc { animation: pv-arc-in 1.5s var(--ease) .2s backwards, pv-arc 7s ease-in-out 1.7s infinite; }
+  .pv-ask { transform-origin: 50% 60%; animation: pv-pop .7s var(--ease) .7s backwards, pv-ask 7s ease-in-out 1.7s infinite; }
+  .pv-knob { animation: pv-knob 7s var(--ease) 1.2s infinite; }
+  .pv-go { animation: pv-go 7s var(--ease) 1.2s infinite; }
+  .pv-stop { animation: pv-stop 7s var(--ease) 1.2s infinite; }
+  .pv-up { transform-origin: 50% 100%; animation: pv-up .8s var(--ease) calc(var(--turn, 0s) + var(--at) + .25s) backwards, pv-up-idle 3.5s ease-in-out calc(var(--at) * 3 + 1.8s) infinite alternate; }
+  .pv-along { transform-origin: 0 50%; animation: pv-along .9s var(--ease) calc(var(--turn, 0s) + var(--at) + .25s) backwards, pv-along-idle 3.5s ease-in-out calc(var(--at) * 3 + 1.8s) infinite alternate; }
+  .pv-ring { transform-origin: 50% 100%; animation: pv-pop .8s var(--ease) calc(var(--turn, 0s) + var(--at) + .25s) backwards, pv-ring 3.5s ease-in-out calc(var(--at) * 2 + 1.8s) infinite alternate; }
+  .pv-check { transform-origin: 50% 50%; animation: pv-check 7s var(--ease) calc(var(--at) + .8s) infinite backwards; }
+  .pv-say { transform-origin: 50% 100%; animation: pv-say 7s var(--ease) calc(var(--at) + .6s) infinite backwards; }
+  .pv-page { transform-origin: 20% 100%; animation: pv-page 3.5s ease-in-out 1s infinite alternate backwards; }
+}
+@media (prefers-reduced-motion: reduce) { .pv-page { transform: rotate(10deg); transform-origin: 20% 100%; } }
+@keyframes pv-rise { from { opacity: 0; transform: translateY(22px) scale(.96); } }
+@keyframes pv-pop { from { opacity: 0; transform: scale(.3); } }
+@keyframes pv-up { from { transform: scaleY(0); } }
+@keyframes pv-up-idle { to { transform: scaleY(.72); } }
+@keyframes pv-along { from { transform: scaleX(0); } }
+@keyframes pv-along-idle { to { transform: scaleX(.8); } }
+@keyframes pv-ring { to { transform: scale(.88); } }
+@keyframes pv-shine { 0% { transform: translateX(-190%) skewX(-14deg); } 30%, to { transform: translateX(340%) skewX(-14deg); } }
+@keyframes pv-arc-in { from { stroke-dashoffset: 100; } }
+@keyframes pv-arc { 0%, to { stroke-dashoffset: 35; } 30% { stroke-dashoffset: 8; } 65% { stroke-dashoffset: 62; } }
+@keyframes pv-ask { 0%, 60%, to { transform: none; } 66% { transform: rotate(-9deg) scale(1.08); } 74% { transform: rotate(8deg) scale(1.08); } 82% { transform: none; } }
+@keyframes pv-knob { 0%, 40% { transform: none; } 50%, 90% { transform: translateX(46px); } to { transform: none; } }
+@keyframes pv-go { 0%, 40% { stroke: white; } 50%, 90% { stroke: var(--color-cover); } to { stroke: white; } }
+@keyframes pv-stop { 0%, 40% { stroke: var(--color-cover); } 50%, 90% { stroke: white; } to { stroke: var(--color-cover); } }
+@keyframes pv-check { 0% { opacity: 0; transform: scale(.3); } 8%, 62% { opacity: 1; transform: none; } 70%, to { opacity: 0; transform: scale(.3); } }
+@keyframes pv-say { 0% { opacity: 0; transform: translateY(8px) scale(.85); } 8%, 78% { opacity: 1; transform: none; } 86%, to { opacity: 0; transform: translateY(-4px) scale(.96); } }
+@keyframes pv-page { from { transform: rotate(3deg); } to { transform: rotate(15deg); } }
+@media (prefers-reduced-motion: no-preference) { .pick-in > li { animation: pick-in .4s cubic-bezier(.2, .8, .2, 1) backwards; } .pick-in > li:nth-child(2) { animation-delay: .05s; } .pick-in > li:nth-child(3) { animation-delay: .1s; } .pick-in > li:nth-child(n+4) { animation-delay: .15s; } }
+@keyframes pick-in { from { opacity: 0; transform: translateX(14px); } }
+
+/* The bulb on the 404 page: it flickers a few times, then stays on. */
+@keyframes lost { 0%, 9%, 14%, 38%, 45%, 62% { opacity: .06; } 10%, 13%, 39%, 44%, 63% { opacity: var(--lit); } }
+.lost-glow { --lit: 1; }
+circle.lost-glow { --lit: .22; }
+@media (prefers-reduced-motion: no-preference) { .lost-glow { animation: lost 2.6s linear; } }
+
+/* ---------- The user's dashboard ----------
+   The layout of MeiGen on white: thin lines, soft light at the top, black buttons, blue and lilac, and no yellow. Only on
+   a screen, so a printed report keeps its own colours. .mg is set in components/Shell.tsx; the admin pages don't have it. */
+@media screen {
+  .mg {
+    --color-bright: #4f8ff0; --color-accent: #bcd5ff; --color-page: #f4f4f5; --color-cover: #1f1f1f; --color-cover-deep: #111111; --color-night: #161616; --color-brand: #1f5fd0; --color-butter: #dfe9ff;
+    --color-tint: #ececee; --color-line: #e2e2e5; --color-edge: #a3a3a8; --color-wash: #f7f7f8; --color-lilac: #f2f2f4; --color-cream: #f5f5f6;
+    --shade: 20 20 30; --on-accent: white; --main-top: #3a3a3a; --main-low: #161616; --sun-a: #e4eeff; --sun-b: #ede4ff; --bar-a: #4f8ff0; --bar-b: #a98bf0; --bar-weak: #cbccd1;
+  }
+  .mg :is(.board, .lift, .lift-sm, .sheet, .raised) { box-shadow: inset 0 0 0 1px var(--color-line), 0 8px 24px -18px rgb(var(--shade) / .35); }
+  /* A soft blue and pink page. The menu lies straight on it, and the page itself is a white sheet. */
+  html:has(.mg)::before { background: radial-gradient(ellipse 60% 50% at 45% 0, #e3edff, transparent), radial-gradient(ellipse 45% 70% at 100% 20%, #f3e6fb, transparent), radial-gradient(ellipse 40% 50% at 0 100%, #fdeef3, transparent), #fbfbfd !important; }
+  .mg .panel:not(main) { background: transparent; box-shadow: none; }
+  /* The bar at the top and the page under it are the same box: one background, one edge, one width. */
+  .mg main.panel, .mg .mg-bar.panel { background: rgb(255 255 255 / .72) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .9), 0 10px 40px -24px rgb(var(--shade) / .3); }
+  .mg .mg-bar.panel { backdrop-filter: blur(18px); }
+  /* The scroll bar melts into the page: its track has the page's colour and the handle is a little deeper. */
+  html:has(.mg)::-webkit-scrollbar-track, body:has(.mg)::-webkit-scrollbar-track { background: linear-gradient(#f2effd, #f7ecfa 45%, #fbf5fc); }
+  html:has(.mg)::-webkit-scrollbar-thumb, body:has(.mg)::-webkit-scrollbar-thumb { border-color: #f6eefb; background: #cfc8ea; }
+  html:has(.mg)::-webkit-scrollbar-thumb:hover, body:has(.mg)::-webkit-scrollbar-thumb:hover { background: #ada3d6; }
+  /* Lighter letters than on the website: headings are medium, the rest is normal. */
+  .mg { --font-weight-bold: 550; --font-weight-semibold: 500; --font-weight-medium: 420; }
+  .mg :is(h1, h2, h3, h4, .btn) { font-weight: 500; }
+  .mg :is(strong, b, th):not([class*="font-"]) { font-weight: 550; }
+  /* Small text in the bar at the top. */
+  .mg .mg-bar, .mg .mg-bar :is(.btn, input) { font-size: calc(13px * var(--size)); }
+  .mg .mg-bar h1 { font-size: calc(17px * var(--size)); }
+  .mg .radar-sweep { background: conic-gradient(from 0deg, transparent 72%, rgb(79 143 240 / .15) 74%, rgb(150 139 240 / .85)); }
+  .mg .powered { font-style: italic; }
+  .mg .mg-bar.panel .bg-paper:not(.lift) { background: transparent; box-shadow: inset 0 0 0 1px rgb(var(--shade) / .12); }
+  /* See-through bars: the dock at the bottom, the tabs and the bar at the top. */
+  .mg-dock { background: rgb(246 246 248 / .62); backdrop-filter: blur(16px) saturate(1.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .75), 0 0 0 1px rgb(var(--shade) / .07), 0 14px 34px -10px rgb(var(--shade) / .35); }
+  .mg-tabs { background: rgb(255 255 255 / .72) !important; backdrop-filter: blur(16px); }
+  .mg :is(nav, [role="group"]).lift-sm { background: rgb(255 255 255 / .82); backdrop-filter: blur(16px); box-shadow: none; }
+  .mg :is(button[aria-pressed="true"], nav [aria-current]).bg-cover { background: #ebebed; color: var(--color-ink); }
+  .mg :is(nav:not(.mg-dock), [role="group"], div) > :is(button[aria-pressed]:not(.size-10), [aria-current]).rounded-full { border-radius: 10px; }
+  .mg-offer { border: 1px solid transparent; background: linear-gradient(white, white) padding-box, linear-gradient(100deg, #f7b7a3, #e58fd0, #a07bf5, #6aa5ff) border-box; }
+  .mg-start { box-shadow: 0 3px 0 -1px #e58fd0, 0 10px 18px -8px #7f8cff; }
+  .mg-start:hover { background: #2a2a2a; }
+  .mg :is(.board, .lift, .sheet) .lift-sm { box-shadow: none; }
+  .mg :is(.btn-main, .btn-accent) { box-shadow: 0 8px 16px -10px rgb(var(--shade) / .6); }
+  /* Boxes that are dark on the website are pale here, so "white" words in them turn dark. */
+  .mg :is(.night, .report-dark, .deep-night) { --color-white: var(--color-ink); --color-accent: #1f5fd0; color: var(--color-ink); background: radial-gradient(ellipse 80% 95% at 15% 0, #dce8ff, transparent), radial-gradient(ellipse 70% 90% at 100% 10%, #f6e3f3, transparent), #f6f6fb; box-shadow: inset 0 0 0 1px var(--color-line); }
+  .mg :is(.night, .report-dark, .deep-night) :is(.bg-cover, .bg-night, .gloss, .btn) { --color-white: white; }
+  .mg :is(.night, .report-dark, .deep-night) .bg-accent { background: #bcd5ff; }
+  .mg .bg-sun .text-brand { color: var(--color-ink); }
+  /* The soft light behind the question on the first page. */
+  .mg-glow { background: radial-gradient(ellipse 36% 62% at 30% 0, rgb(150 185 255 / .5), transparent), radial-gradient(ellipse 32% 58% at 55% 0, rgb(196 172 250 / .42), transparent), radial-gradient(ellipse 32% 56% at 78% 0, rgb(250 186 206 / .42), transparent); }
 }

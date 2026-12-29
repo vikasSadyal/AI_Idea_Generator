@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>AI Idea Generator</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="app.css">
+<script src="share.js"></script>
+<script src="only-site.js"></script>
+</head>
+<body>
+<nav id="tabs" class="tabs" aria-label="Main"></nav>
+<main>
+<header>
+  <div><h1 id="heading">Everything together</h1>
+  <p>Each keyword opens in a small window and is saved as soon as it is read. Keep part of each window visible and leave this tab open.</p></div>
+  <button id="toSite" class="accent">Send to website</button>
+</header>
+
+<dl class="facts-bar" aria-label="Your research so far">
+  <div><dt>Keywords</dt><dd id="n-keywords">0</dd></div>
+  <div><dt>Best score</dt><dd id="n-best">0</dd></div>
+  <div><dt>Ads past 60 days</dt><dd id="n-third">0</dd></div>
+  <div><dt>Competitors</dt><dd id="n-fourth">0</dd></div>
+</dl>
+
+<section class="run">
+  <div>
+    <div class="row between">
+      <label for="keywords">Keywords <span id="count" class="muted"></span></label>
+      <select id="fill" aria-label="Fill in a keyword list">
+        <option value="">Fill in a list…</option>
+        <option value="paid">100 ready-to-pay keywords</option>
+        <option value="india">100 India keywords</option>
+        <option value="other"></option>
+      </select>
+    </div>
+    <textarea id="keywords" placeholder="One keyword per line"></textarea>
+  </div>
+  <div class="settings">
+    <label>Country code <input id="country" value="IN" size="3" maxlength="2"> <span class="muted">blank for worldwide</span></label>
+    <label><input id="skip" type="checkbox" checked> Skip keywords already saved</label>
+    <details>
+      <summary>Speed and comparison</summary>
+      <div class="row"><label>Wait between searches <input id="searchMin" type="number" min="3" value="4"> to <input id="searchMax" type="number" min="3" value="7"> seconds</label></div>
+      <div class="row"><label title="Faster, and shows which keyword in each 5 is biggest. Untick for a clearer trend on each keyword."><input id="group" type="checkbox" checked> Check 5 keywords per Trends page</label></div>
+      <div class="row"><label title="Shown beside every keyword in Trends so sizes can be compared.">Compare all with <input id="anchor" class="wide" placeholder="optional keyword"></label></div>
+    </details>
+    <div class="row">
+      <button id="all" class="primary">Run everything</button>
+      <button id="both" class="primary">Run Search + Trends</button>
+      <button id="search" class="primary">Run Google Search</button>
+      <button id="trends" class="primary">Run Google Trends</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+  </div>
+  <div class="progress" aria-live="polite">
+    <p id="status" class="status"></p>
+    <p id="searchStatus" class="status lane"></p>
+    <p id="trendStatus" class="status lane"></p>
+    <p id="facebookStatus" class="status lane"></p>
+    <p id="pricesStatus" class="status lane"></p>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="row between">
+    <h2>Saved keywords</h2>
+    <div class="row">
+      <button id="restore">Open research file</button><input id="restoreFile" type="file" accept=".json" hidden>
+      <button id="exportAll">Download research file</button>
+      <button id="exportCsv">Download CSV</button>
+      <button id="clear" class="danger">Clear Google data</button>
+    </div>
+  </div>
+  <details class="hint">
+    <summary>How to read this table</summary>
+    <p>Score (0–100) adds up Google ads (30), Facebook advertisers and ads running 60+ days (35), Trends (25) and prices shown (10). It shows where money is being spent, not how easy it is to win. Only compare keywords where the same things were checked.</p>
+    <p>1-year change compares the last 52 weeks with the 52 before. 3-month change compares the last 13 weeks with the same weeks a year earlier. Trends numbers are relative, not search counts, so only compare averages between keywords checked together.</p>
+  </details>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th class="name">Keyword</th><th>Country</th><th>Score</th><th>Checked on</th><th class="c-search">Google ads</th><th class="c-search">Google advertisers</th>
+        <th class="c-fb">Facebook ads</th><th class="c-fb">Facebook advertisers</th><th class="c-fb">60+ days</th><th class="c-fb">Top Facebook advertisers</th><th class="c-search">Prices seen</th><th class="c-search">Top results</th>
+        <th class="c-trend">Trends</th><th class="c-trend">Checked together</th><th class="c-trend">Average</th><th class="c-trend">1-year change</th><th class="c-trend">3-month change</th><th class="c-trend">Rising queries</th><th>Checked</th>
+      </tr></thead>
+      <tbody id="summary"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="row between">
+    <h2>Competitors</h2>
+    <button id="exportCompetitors">Download competitors CSV</button>
+  </div>
+  <p class="hint">Numbers show how many of your keywords each one appears for. General sites such as YouTube, Reddit and Amazon are left out. Some may be blogs, so check them.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th class="name">Competitor</th><th>Keywords</th><th>Google ads</th><th>Google results</th><th>Facebook ads</th><th>Seen for</th></tr></thead>
+      <tbody id="competitors"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<script src="keywords.js"></script>
+<script src="google-keywords.js"></script>
+<script src="google-readers.js"></script>
+<script src="facebook.js"></script>
+<script src="combine.js"></script>
+<script src="google.js"></script>
+<script src="nav.js"></script>
+<script src="prices.js"></script>
+<script src="site-scan.js"></script>
+</body>
+</html>
