@@ -10,8 +10,9 @@ import type { Idea } from "@/lib/engine";
 import { openIdea, useStore } from "@/lib/store";
 import { pathOf } from "@/lib/tools";
 
-const dayName = (at: string) => new Date(at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-const time = (at: string) => new Date(at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+const toDate = (at: string) => { const d = new Date(at); return Number.isNaN(d.getTime()) ? null : d; };
+const dayName = (at: string) => { const d = toDate(at); return d ? d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "Unknown date"; };
+const time = (at: string) => { const d = toDate(at); return d ? d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) : ""; };
 
 // Every check you ran and every draft you saved, newest first.
 export default function History() {
@@ -21,8 +22,8 @@ export default function History() {
     const now = idea.check ? { idea, at: idea.check.at, text: idea.evidence ? `${idea.evidence.sellers} sellers` : "Checked", score: idea.evidence?.score ?? null } : { idea, at: idea.createdAt, text: "Saved", score: idea.evidence?.score ?? null };
     return [...old, now];
   }).sort((a, b) => b.at.localeCompare(a.at));
-  const words = find.trim().toLowerCase(), { rows, bar } = usePages(list.filter(r => r.idea.title.toLowerCase().includes(words)));
-  if (!ready) return null;
+  const words = find.trim().toLowerCase(), { rows, bar } = usePages(list.filter(r => !words || `${r.idea.title} ${r.idea.base} ${r.text}`.toLowerCase().includes(words)));
+  if (!ready) return <p role="status" className="py-12 text-center text-lg text-soft">Loading your history…</p>;
   const days = [...new Set(rows.map(r => dayName(r.at)))];
   return (
     <>
@@ -31,7 +32,7 @@ export default function History() {
         <section key={day} className="mb-4">
           <h2 className="mb-3 text-lg font-medium">{day}</h2>
           <Wall tiles={rows.filter(r => dayName(r.at) === day).map((r, n) => ({
-            key: `${r.idea.id}${r.at}${n}`, title: r.idea.title || "Untitled idea", line: `${r.text}, ${time(r.at)}`, score: r.score, act: "Open this idea", idea: r.idea,
+            key: `${r.idea.id}${r.at}${n}`, title: r.idea.title || "Untitled idea", line: [r.text, time(r.at)].filter(Boolean).join(", "), score: r.score, act: "Open this idea", idea: r.idea,
             click: () => { closeCheck(); openIdea(r.idea.id); router.push(pathOf("check", "", r.idea.id)); },
           }))} />
         </section>

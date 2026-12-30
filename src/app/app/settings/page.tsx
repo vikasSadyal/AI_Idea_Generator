@@ -13,7 +13,7 @@ export default function Settings() {
   const { ready, workspace, saved } = useStore(), { login, id, name, email, photo } = useAccount(), shown = workspace.name.trim() || name;
   const count = useChoice() === "yes", { data: plan } = usePlan();
   const [broken, setBroken] = useState(false), [copied, setCopied] = useState("");
-  async function copyId() { try { await navigator.clipboard.writeText(id); setCopied("Copied"); } catch { setCopied("Select the ID and copy it"); } }
+  async function copyId() { try { await navigator.clipboard.writeText(id); setCopied("Copied"); setTimeout(() => setCopied(""), 2500); } catch { setCopied("Select the ID and copy it"); } }
   function download() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(workspace)], { type: "application/json" }));
     Object.assign(document.createElement("a"), { href: url, download: "idea-generator-backup.json" }).click();
@@ -30,7 +30,7 @@ export default function Settings() {
           : <span className="grid size-20 shrink-0 place-items-center rounded-full bg-paper pt-1.5 text-4xl font-bold text-brand" aria-hidden="true">{(shown || email || "?")[0].toUpperCase()}</span>}
         <div className="min-w-0 flex-1 basis-56 leading-snug [overflow-wrap:anywhere]"><strong className="block text-2xl">{shown || "Add your name below"}</strong><p>{email || "Not logged in"}</p>
           {login && id && <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1"><span>User ID: <span className="select-all font-semibold">{id}</span></span><button type="button" aria-label="Copy your user ID" className="font-semibold text-brand underline" onClick={() => void copyId()}>Copy</button><span role="status">{copied}</span></p>}</div>
-        <dl className="grid grid-cols-3 gap-2 text-center max-sm:w-full">{[["Plan", plan?.plan?.name ?? "None yet"], ["Saved ideas", Object.keys(workspace.ideas).length], ["Saved in", !ready ? "Loading" : saved === "browser" ? "This browser" : "Your account"]].map(([name, n]) => <div key={name} className="rounded-xl bg-paper/70 px-4 pb-1.5 pt-3"><dt className="text-base">{name}</dt><dd className="font-semibold">{n}</dd></div>)}</dl>
+        <dl className="grid grid-cols-3 gap-2 text-center max-sm:w-full">{[["Plan", plan?.plan?.name ?? "None yet"], ["Saved ideas", Object.keys(workspace.ideas).length], ["Saved in", !ready ? "Loading" : saved === "browser" ? "This browser" : saved === "waiting" ? "Waiting to sync" : "Your account"]].map(([name, n]) => <div key={name} className="rounded-xl bg-paper/70 px-4 pb-1.5 pt-3"><dt className="text-base">{name}</dt><dd className="font-semibold">{n}</dd></div>)}</dl>
       </section>
       <div className="grid gap-3 lg:grid-cols-2 [&_h2]:text-xl">
         <section className="grid content-start gap-4 rounded-2xl bg-paper p-5 lift-sm">

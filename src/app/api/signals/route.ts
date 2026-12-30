@@ -9,6 +9,7 @@ const tooMany = hourLimit(30);
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 type Raw = { trackId: number; trackName: string; trackViewUrl: string; averageUserRating?: number; userRatingCount?: number; formattedPrice?: string };
 async function apps(words: string, keys: string[]): Promise<App[]> {
+  if (!keys.length) return [];
   const { results = [] } = await (await get(`https://itunes.apple.com/search?country=in&entity=software&limit=20&term=${encodeURIComponent(keys.join(" "))}`)).json() as { results?: Raw[] };
   const best = results.filter(a => has(a.trackName, keys) && (a.userRatingCount ?? 0) >= 5 && a.trackViewUrl.startsWith("https://apps.apple.com/")).sort((a, b) => has(b.trackName, keys) - has(a.trackName, keys) || b.userRatingCount! - a.userRatingCount!).slice(0, 4);
   return Promise.all(best.map(async a => {
@@ -32,7 +33,7 @@ async function videos(words: string): Promise<Signals["videos"]> {
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== request.headers.get("host")) return fail("Not allowed.", 403);
+  if (origin) { try { if (new URL(origin).host !== request.headers.get("host")) return fail("Not allowed.", 403); } catch { return fail("Not allowed.", 403); } }
   if (Number(request.headers.get("content-length")) > 2000) return fail("That's too long.", 413);
   const words = text((await request.json().catch(() => null))?.words, 80), keys = keysOf(words);
   if (words.length < 2) return fail("Type an idea first.", 400);

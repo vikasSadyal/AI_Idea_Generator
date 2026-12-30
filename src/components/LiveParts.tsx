@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { aiOpen, searchWords, useChecks } from "@/lib/checks";
+import { aiOpen, useChecks } from "@/lib/checks";
 import { CLOSED, RAISED } from "@/lib/closed";
 import type { Idea } from "@/lib/engine";
 import { planPrice } from "@/lib/research";
@@ -50,7 +50,7 @@ export function FirstPage({ idea }: { idea: Idea }) {
 export function Buzz({ idea }: { idea: Idea }) {
   const { signals: s, note } = useSignals(idea);
   if (!s) return <Card title="News and videos" className="md:col-span-2"><p>{note}</p></Card>;
-  const counts = [s.launches && { name: "Launches on Hacker News", n: s.launches.count }, s.videos && { name: "Videos on YouTube, their estimate", n: s.videos.count }, { name: "Apps read in the App Store", n: s.apps?.length ?? 0 }].filter(x => x !== null);
+  const counts = [s.launches && { name: "Launches on Hacker News", n: s.launches.count }, s.videos && { name: "Videos on YouTube, their estimate", n: s.videos.count }, { name: "Apps read in the App Store", n: s.apps?.length ?? 0 }].filter((x): x is { name: string; n: number } => Boolean(x));
   return (
     <>
       <Card title="In the news this year" className="md:col-span-2">{s.news?.length ? <Headlines items={s.news} /> : <p>{s.news ? `We found no news about "${s.words}" in the last year.` : "Google News couldn't be read."}</p>}</Card>

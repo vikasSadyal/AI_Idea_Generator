@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   // Browser extensions add their own marks to <html> before React starts. That is harmless, so React needn't report it.
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={inter.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       {LOOK_ON && <head><script dangerouslySetInnerHTML={{ __html: LOOK_START }} /></head>}
       <body>{children}<ClickGlow /><Suspense><Track /><Privacy /></Suspense></body>
     </html>

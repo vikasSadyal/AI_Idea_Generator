@@ -44,7 +44,7 @@ export default function Pricing() {
               {n < 2 || open(plan.name) ? <Link href={open(plan.name) ? "/app/billing" : "/app/ideas"} className="btn btn-accent btn-lg w-full">{open(plan.name) ? `Buy for ${plan.price}` : "Try an idea first"}</Link>
                 : CONTACT_URL ? <a href={CONTACT_URL} className="btn btn-main btn-lg w-full">Tell us your idea</a>
                 : <p className="rounded-md bg-tint px-4 pb-3 pt-4 text-center font-semibold">Enquiries open soon</p>}
-              {n < 2 && <p className={`mt-2 text-center ${n === 1 ? "text-white" : "text-soft"}`}>{open(plan.name) ? "For 30 days, paid once" : "For 30 days, paid once"}</p>}
+              {n < 2 && <p className={`mt-2 text-center ${n === 1 ? "text-white" : "text-soft"}`}>For 30 days, paid once</p>}
             </div>
           </li>
         ))}
@@ -61,7 +61,7 @@ export default function Pricing() {
           <table className="table min-w-[720px] text-lg!">
             <thead><tr><th>Tool</th><th>How you pay</th><th>Price</th><th>What you get</th></tr></thead>
             <tbody>
-              <tr className="bg-[color-mix(in_srgb,var(--color-accent)_22%,white)] font-semibold"><td>AI Idea Generator</td><td>{PLANS.some(p => open(p.name)) ? "Paid once, for 30 days" : "Paid once, for 30 days"}</td><td>₹99, ₹499 or ₹19,449</td><td>Check one idea, get ideas and 2 full plans, or have it built</td></tr>
+              <tr className="bg-[color-mix(in_srgb,var(--color-accent)_22%,white)] font-semibold"><td>AI Idea Generator</td><td>Paid once, for 30 days</td><td>₹99, ₹499 or ₹19,449</td><td>Check one idea, get ideas and 2 full plans, or have it built</td></tr>
               {COMPARE.rows.map(([name, how, price, what, url]) => <tr key={name}><td><a href={url} rel="nofollow noopener" className="font-semibold underline">{name}</a></td><td>{how}</td><td>{price}</td><td>{what}</td></tr>)}
             </tbody>
           </table>

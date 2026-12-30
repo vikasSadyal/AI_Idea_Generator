@@ -33,7 +33,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== request.headers.get("host")) return fail("Not allowed.", 403);
+  if (origin) { try { if (new URL(origin).host !== request.headers.get("host")) return fail("Not allowed.", 403); } catch { return fail("Not allowed.", 403); } }
   if (Number(request.headers.get("content-length")) > 40_000) return fail("That's too long.", 413);
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
   const facts = (body?.facts ?? {}) as Record<string, unknown>, text = (v: unknown, max = 400) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");

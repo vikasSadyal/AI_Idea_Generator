@@ -51,6 +51,6 @@ export function season(points: number[] | undefined, at: string) {
   const end = new Date(at), months = points.map((n, k) => { const d = new Date(end.getFullYear(), end.getMonth() - (points.length - 1 - k), 1); return { n, month: d.getMonth(), name: MONTH[d.getMonth()], year: d.getFullYear() }; });
   const all = points.reduce((a, b) => a + b, 0) / points.length;
   // A month counts only when it was on the same side of the average of its own year both times.
-  const side = (up: boolean) => MONTH.filter((_, m) => [0, 12].every(from => { const year = months.slice(from, from + 12), mean = year.reduce((a, x) => a + x.n, 0) / 12, x = year.find(y => y.month === m)!; return mean > 0 && (up ? x.n >= mean * 1.15 : x.n <= mean * .85); }));
+  const side = (up: boolean) => MONTH.filter((_, m) => [0, 12].every(from => { const year = months.slice(from, from + 12), mean = year.reduce((a, x) => a + x.n, 0) / 12, x = year.find(y => y.month === m); return Boolean(x) && mean > 0 && (up ? x!.n >= mean * 1.15 : x!.n <= mean * .85); }));
   return { months, all, strong: side(true), weak: side(false) };
 }

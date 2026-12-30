@@ -64,7 +64,7 @@ export function Shell({ area, badges = {}, usage, alert, children }: { area: key
       ) : <TopBar />}
       <main className={`panel px-4 py-5 ${admin ? "md:pb-3" : "max-md:pb-24 md:pb-24"} md:mt-2.5 md:min-h-[calc(100dvh-6.9rem)] md:rounded-2xl md:px-5 md:pt-4`}>
         {error && <p role="alert" className="mb-6 rounded-md bg-cover px-4 py-3 font-semibold text-white">{error}</p>}
-        <PageTitle className="no-print mb-4 md:hidden" />
+        <PageTitle heading={false} className="no-print mb-4 md:hidden" />
         {alert}
         {!admin && <ViewingBar />}
         {!admin && <News />}

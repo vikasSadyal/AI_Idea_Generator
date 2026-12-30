@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { ADS, SELLERS_READ, TOP_SCORE } from "@/components/ScoreSpread";
 import { Stars } from "@/components/Stars";
 import { StepTabs, type Step } from "@/components/StepTabs";
+import { FAQ } from "@/lib/content";
 import { ABOUT_SITE, SITE, SITE_NAME } from "@/lib/site";
 import checkShot from "../../../public/step-check.webp";
 import marketShot from "../../../public/step-market.webp";
@@ -47,7 +48,11 @@ export default function Home() {
       </div>
 
       <main>
-      <JsonLd data={{ "@graph": [{ "@type": "Organization", "@id": `${SITE}/#us`, name: SITE_NAME, url: SITE, logo: `${SITE}/logo.png` }, { "@type": "WebSite", name: SITE_NAME, url: SITE, description: ABOUT_SITE, inLanguage: "en-IN", publisher: { "@id": `${SITE}/#us` } }] }} />
+      <JsonLd data={{ "@graph": [
+        { "@type": "Organization", "@id": `${SITE}/#us`, name: SITE_NAME, url: SITE, logo: `${SITE}/logo.png` },
+        { "@type": "WebSite", name: SITE_NAME, url: SITE, description: ABOUT_SITE, inLanguage: "en-IN", publisher: { "@id": `${SITE}/#us` } },
+        { "@type": "FAQPage", mainEntity: FAQ.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) },
+      ] }} />
         <Proof />
         <section id="stop" className="full scroll-mt-20 py-6"><StopGuessing /></section>
 

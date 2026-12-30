@@ -13,12 +13,12 @@ const KEY = "parakh.workspace", SYNC = "ideagenerator.sync";
 // owner: whose ideas this browser holds, "" when they were made without an account.
 // waiting: ideas changed or deleted here that the account doesn't have yet. It survives closing the page.
 type Sync = { owner: string; waiting: string[] };
-let sync: Sync = { owner: "", waiting: [] }, last: Record<string, Idea> = {}, online: { db: SupabaseClient; user: string } | null = null;
+let sync: Sync = { owner: "", waiting: [] }, last: Record<string, Idea> = {}, online: { db: SupabaseClient; user: string } | null = null, listening = false;
 
 const readSync = (): Sync => { try { return { owner: "", waiting: [], ...(JSON.parse(localStorage.getItem(SYNC) ?? "{}") as Partial<Sync>) }; } catch { return { owner: "", waiting: [] }; } };
 const keepSync = (change: Partial<Sync>) => { sync = { ...sync, ...change }; localStorage.setItem(SYNC, JSON.stringify(sync)); };
 const keepLocal = (w: Workspace) => { localStorage.setItem(KEY, JSON.stringify(w)); last = w.ideas; };
-const readLocal = (): Workspace => { const saved = localStorage.getItem(KEY); return saved ? { ...emptyWorkspace, ...(JSON.parse(saved) as Partial<Workspace>) } : emptyWorkspace; };
+const readLocal = (): Workspace => { try { const saved = localStorage.getItem(KEY); return saved ? { ...emptyWorkspace, ...(JSON.parse(saved) as Partial<Workspace>) } : emptyWorkspace; } catch { return emptyWorkspace; } };
 
 export type Saved = "browser" | "account" | "waiting";
 let tell: (where: Saved) => void = () => {};
@@ -93,7 +93,7 @@ export const repo = {
     keepLocal(mine);
     online = { db, user };
     void send();
-    addEventListener("online", () => void send());
+    if (!listening) { listening = true; addEventListener("online", () => void send()); }
     // Logged out in another tab: this one must not save that person's ideas here again.
     db.auth.onAuthStateChange(event => { if (event === "SIGNED_OUT" && online && !localStorage.getItem(SYNC)) { online = null; location.assign("/login"); } });
     return mine;

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MENUS } from "@/lib/content";
 import { accountsOn, useLoggedIn } from "@/lib/login";
@@ -14,6 +15,7 @@ const PLAIN = [["Blog", "/blog"], ["Pricing", "/pricing"], ["Contact", "/contact
 
 export function SiteHeader() {
   const login = useLoggedIn();
+  const pathname = usePathname();
   const [open, setOpen] = useState<number | null>(null);
   const [mobile, setMobile] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -24,7 +26,7 @@ export function SiteHeader() {
     const outside = (e: PointerEvent) => { if (!header.current?.contains(e.target as Node)) close(); };
     addEventListener("keydown", key);
     addEventListener("pointerdown", outside);
-    return () => { removeEventListener("keydown", key); removeEventListener("pointerdown", outside); };
+    return () => { clearTimeout(closing.current); removeEventListener("keydown", key); removeEventListener("pointerdown", outside); };
   }, []);
   // Hovering opens a menu at once. While one is open, passing over another name on the way into the panel doesn't switch it.
   // Leaving the name or the panel closes it, after a moment that is long enough to move from one to the other.
@@ -55,7 +57,10 @@ export function SiteHeader() {
                 {open === n && <span className="absolute inset-x-2.5 bottom-0 xl:inset-x-3.5 h-[3px] rounded-full bg-accent" />}
               </button>
             ))}
-            {PLAIN.map(([name, href]) => <Link key={href} href={href} className="px-2.5 pt-1 font-medium hover:underline xl:px-3.5">{name}</Link>)}
+            {PLAIN.map(([name, href]) => {
+              const active = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+              return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`relative px-2.5 pt-1 font-medium hover:underline xl:px-3.5 ${active ? "text-accent" : ""}`}>{name}{active && <span aria-hidden="true" className="absolute inset-x-2.5 -bottom-4 h-[3px] rounded-full bg-accent xl:inset-x-3.5" />}</Link>;
+            })}
           </nav>
           <div className="ml-auto flex items-center gap-3 max-sm:gap-1.5 max-[430px]:[&_.btn]:px-2.5 max-[430px]:text-[15px]">
             <span className="max-sm:hidden"><Look className="hover:bg-tint" /></span>
@@ -85,7 +90,10 @@ export function SiteHeader() {
                 ))}
               </details>
             ))}
-            {PLAIN.map(([name, href]) => <Link key={href} href={href} onClick={done} className="block border-b border-line py-3 text-lg font-semibold">{name}</Link>)}
+            {PLAIN.map(([name, href]) => {
+              const active = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+              return <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={done} className={`block border-b border-line py-3 text-lg font-semibold ${active ? "text-brand" : ""}`}>{name}</Link>;
+            })}
             <Link href={login ? "/app" : "/login"} onClick={done} className="block py-3 text-lg font-semibold">{login ? "Dashboard" : "Log in"}</Link>
           </nav>
         )}

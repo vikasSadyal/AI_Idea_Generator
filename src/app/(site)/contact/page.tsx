@@ -17,7 +17,15 @@ export default function Page() {
   return (
     <Article title={CONTACT.title} intro={CONTACT.intro} facts={CONTACT.facts}>
       <ul className="mb-5 grid gap-5 md:grid-cols-3">
-        {[["phone", "Call us", COMPANY.phone, PHONE_LINK], ["mail", "Email us", COMPANY.email, MAIL_LINK], ["chat", "Write here", "Send a message", "/app/help"]].filter(w => w[3]).map(([icon, name, text, href]) => <li key={name}><a href={href} className="raised raised-link flex h-full items-center gap-5 rounded-xl p-6"><span className="grid size-14 shrink-0 place-items-center rounded-lg gloss text-accent"><Icon name={icon} className="size-7" /></span><span className="min-w-0"><span className="block text-lg">{name}</span><strong className="block text-2xl font-bold leading-tight [font-stretch:80%] [overflow-wrap:anywhere]">{text}</strong></span></a></li>)}
+        {[["phone", "Call us", COMPANY.phone, PHONE_LINK], ["mail", "Email us", COMPANY.email, MAIL_LINK], ["chat", "Write here", "Send a message", "/app/help"]].filter(w => w[3]).map(([icon, name, text, href]) => (
+          <li key={name}>
+            {href.startsWith("/") ? (
+              <Link href={href} className="raised raised-link flex h-full items-center gap-5 rounded-xl p-6"><span className="grid size-14 shrink-0 place-items-center rounded-lg gloss text-accent"><Icon name={icon} className="size-7" /></span><span className="min-w-0"><span className="block text-lg">{name}</span><strong className="block text-2xl font-bold leading-tight [font-stretch:80%] [overflow-wrap:anywhere]">{text}</strong></span></Link>
+            ) : (
+              <a href={href} className="raised raised-link flex h-full items-center gap-5 rounded-xl p-6"><span className="grid size-14 shrink-0 place-items-center rounded-lg gloss text-accent"><Icon name={icon} className="size-7" /></span><span className="min-w-0"><span className="block text-lg">{name}</span><strong className="block text-2xl font-bold leading-tight [font-stretch:80%] [overflow-wrap:anywhere]">{text}</strong></span></a>
+            )}
+          </li>
+        ))}
       </ul>
       <Pair wide>
         <Box><h2 className="mb-5 text-4xl"><Duo>Write to us on WhatsApp</Duo></h2><WhatsAppForm phone={COMPANY.phone} /></Box>

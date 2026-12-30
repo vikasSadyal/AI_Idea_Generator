@@ -5,6 +5,9 @@ const light = process.env.DEV_LIGHT === "1"; // set by "npm run dev", never in a
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  poweredByHeader: false,
+  compress: true,
+  images: { formats: ["image/avif", "image/webp"] },
   // Development only: keep less in memory and read it back from the disk. The finished site isn't affected.
   experimental: {
     turbopackMemoryEviction: "full",

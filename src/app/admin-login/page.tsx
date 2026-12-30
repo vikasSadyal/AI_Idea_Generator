@@ -17,7 +17,7 @@ export default async function AdminLogin() {
       <div className="w-full max-w-md rounded-2xl bg-paper p-8">
         <Logo className="size-14" />
         <h1 className="mt-4 text-4xl">Admin login</h1>
-        {adminSetup() === "on" ? <AdminLoginForm /> : <p className="mt-3">Not ready yet. Set <strong>ADMIN_EMAIL</strong> and <strong>ADMIN_PASSWORD</strong> (10 letters or more) in <strong>site/.env.local</strong>, then reload this page.</p>}
+        {adminSetup() === "on" ? <AdminLoginForm /> : <p className="mt-3">Not ready yet. Set <strong>ADMIN_EMAIL</strong> and <strong>ADMIN_PASSWORD</strong> (10 letters or more) in <strong>.env.local</strong>, then reload this page.</p>}
       </div>
     </main>
   );

@@ -7,7 +7,7 @@ const done = () => new Response(null, { status: 204 });
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== request.headers.get("host")) return new Response(null, { status: 403 });
+  if (origin) { try { if (new URL(origin).host !== request.headers.get("host")) return new Response(null, { status: 403 }); } catch { return new Response(null, { status: 403 }); } }
   if (Number(request.headers.get("content-length")) > 6000 || tooMany(request)) return done();
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
   const text = (v: unknown, most: number) => (typeof v === "string" ? v.slice(0, most) : "");

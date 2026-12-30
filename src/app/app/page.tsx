@@ -18,7 +18,7 @@ export default function Dashboard() {
   const minute = (i: (typeof ideas)[number]) => (i.check?.at ?? i.createdAt).slice(0, 16); // ideas brought in together stay in score order
   const recent = [...ideas].sort((a, b) => minute(b).localeCompare(minute(a)));
   const open = (id: string) => { closeCheck(); openIdea(id); router.push(pathOf("check", "", id)); };
-  if (!ready) return null;
+  if (!ready) return <div role="status" aria-label="Loading dashboard" className="mx-auto grid max-w-3xl gap-4 py-14"><div className="mx-auto size-16 animate-pulse rounded-[20px] bg-tint" /><div className="mx-auto h-10 w-72 animate-pulse rounded-xl bg-tint" /><div className="h-16 animate-pulse rounded-2xl bg-tint" /><div className="grid grid-cols-2 gap-3 md:gap-4"><div className="h-36 animate-pulse rounded-[22px] bg-tint" /><div className="h-36 animate-pulse rounded-[22px] bg-tint" /><div className="h-36 animate-pulse rounded-[22px] bg-tint" /><div className="h-36 animate-pulse rounded-[22px] bg-tint" /></div></div>;
   const cards = [
     ["search", "#2f73d8", "Check an idea", "See who already sells it", "/app/idea-validator"], ["file", "#17876a", "Plan a business", "Customer, price and costs", "/app/business-plan"],
     ["bulb", "#7650d4", "Find an idea", "Start from real ads", "/app/research"], ["heart", "#c93b70", "My projects", ideas.length ? `${ideas.length} saved, ${strong} strong, ${testing} in a test` : "Your saved ideas", "/app/projects"],
