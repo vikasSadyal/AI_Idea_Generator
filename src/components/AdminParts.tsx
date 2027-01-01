@@ -44,7 +44,7 @@ export function Do({ what, id, children, ask, look }: { what: string; id: string
   return <form action={admin}><input type="hidden" name="do" value={what} /><input type="hidden" name="id" value={id} /><SendButton ask={ask} className={look}>{children}</SendButton></form>;
 }
 // A state as a small coloured label. Green is good, purple needs you, light is quiet.
-const LOOKS: Record<string, string> = { Active: "bg-accent", Paid: "bg-accent", Waiting: "bg-cover text-white", "Waiting for payment": "bg-cover text-white" };
+const LOOKS: Record<string, string> = { Active: "bg-accent", Paid: "bg-accent", Live: "bg-accent", Test: "bg-cover text-white", Waiting: "bg-cover text-white", "Waiting for payment": "bg-cover text-white" };
 export const Pill = ({ children }: { children: string }) => <span className={`inline-block whitespace-nowrap rounded-full px-3 pb-0.5 pt-1.5 font-semibold ${LOOKS[children] ?? "bg-tint"}`}>{children}</span>;
 // Where people stop: each step is a bar beside the one before.
 export function Funnel({ title, rows }: { title: string; rows: [string, number][] }) {

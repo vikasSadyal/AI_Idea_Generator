@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Article } from "@/components/Article";
 import { COMPARE, CONTACT_URL, PLANS, STEPS } from "@/lib/content";
-import { canBuy } from "@/lib/pay";
+import { forSale } from "@/lib/pay";
 import { payMode } from "@/lib/razorpay";
 
 export const metadata: Metadata = { title: "Pricing: check an idea from ₹99", description: "Check an idea for ₹99, get a list of top ideas for ₹499, or have it built for ₹19,449." };
@@ -16,7 +16,7 @@ const LATER = [
 ];
 
 // Real payments are open for this plan. In test mode only the Billing page has buttons.
-const open = (plan: string) => payMode() === "live" && canBuy(plan);
+const open = (plan: string) => payMode() === "live" && forSale(plan);
 
 export default function Pricing() {
   return (

@@ -3,7 +3,7 @@ import { finishPay, markRefunded } from "@/lib/pay";
 import { webhookSigned } from "@/lib/razorpay";
 
 // Razorpay calls this by itself, so a plan starts even when the buyer closed the page too early.
-// In Razorpay: Settings, Webhooks, https://aiideagenerator.in/api/pay/webhook, with payment.captured and refund.processed.
+// In Razorpay: Settings, Webhooks, https://www.aiideagenerator.in/api/pay/webhook (with www, because Razorpay doesn't follow a redirect), with payment.captured and refund.processed.
 type Event = { event?: string; payload?: { payment?: { entity?: { id?: string; amount?: number; amount_refunded?: number } } } };
 export async function POST(request: Request) {
   const body = await request.text();

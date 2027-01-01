@@ -1,14 +1,15 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { keepsData } from "./sitestore";
 
 // Razorpay one-time payments. PAYMENT_MODE_OVERRIDE=live uses the live keys. Anything else means test, where no real money moves.
 export const payMode = () => (process.env.PAYMENT_MODE_OVERRIDE === "live" ? "live" : "test");
 const key = (name: "KEY_ID" | "KEY_SECRET" | "WEBHOOK_SECRET") => process.env[`RZP_${name}_${payMode().toUpperCase()}`] ?? "";
 export const keyId = () => key("KEY_ID");
 export const webhookReady = () => Boolean(key("WEBHOOK_SECRET"));
-// Payments are saved in the data folder. Vercel deletes files there, so nothing is sold until they have a lasting place.
-export const keepsFiles = () => !process.env.VERCEL || Boolean(process.env.DATA_FOLDER);
-export const payReady = () => Boolean(keyId() && key("KEY_SECRET") && keepsFiles());
+export const keysReady = () => Boolean(keyId() && key("KEY_SECRET"));
+// Nothing is sold until payments have a lasting place to be saved.
+export const payReady = async () => keysReady() && await keepsData();
 
 async function api<T>(path: string, body?: object): Promise<T> {
   const answer = await fetch((process.env.RZP_API || "https://api.razorpay.com/v1") + path, {

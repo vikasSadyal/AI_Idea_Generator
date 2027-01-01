@@ -4,13 +4,14 @@ import { PLANS } from "./content";
 import { priceOf, type Customer, type Desk } from "./desk";
 import { addDays, changeDesk, newId, readDesk } from "./deskfile";
 import { dayOf } from "./eventlog";
-import { capture, makeOrder, payMode, payReady, readOrder, readPayment } from "./razorpay";
+import { capture, keysReady, makeOrder, payMode, payReady, readOrder, readPayment } from "./razorpay";
 
 // Buying a plan online. The order carries who buys what, so a payment can be finished from Razorpay's answer alone.
 export const DAYS = 30;
 const OURS = "ai-idea-generator"; // the same Razorpay account can serve other websites
 // A plan with something still in "later" isn't sold for real money.
-export const canBuy = (plan: string) => { const n = PLANS.findIndex(p => p.name === plan); return payReady() && n >= 0 && (payMode() === "test" || !PLANS[n].later.length); };
+export const forSale = (plan: string) => { const n = PLANS.findIndex(p => p.name === plan); return keysReady() && n >= 0 && (payMode() === "test" || !PLANS[n].later.length); };
+export const canBuy = async (plan: string) => forSale(plan) && await payReady();
 
 const mine = (desk: Desk, user: string) => desk.customers.find(c => c.user === user);
 const running = (c?: Customer) => Boolean(c && c.active && c.until >= dayOf(new Date()));
@@ -24,11 +25,11 @@ export async function myPlan(user: string) {
 }
 
 // The full result and AI writing need a running plan. While the first plan can't be bought, everything stays open, so nobody is shut out.
-export const lockOn = () => accountsOn && canBuy(PLANS[0].name);
-export const locked = async (user: string | null) => lockOn() && !(user && (await myPlan(user)).plan);
+export const lockOn = async () => accountsOn && await canBuy(PLANS[0].name);
+export const locked = async (user: string | null) => await lockOn() && !(user && (await myPlan(user)).plan);
 
 export async function startPay(person: Person, plan: string): Promise<{ error: string } | { order: string; amount: number }> {
-  if (!canBuy(plan)) return { error: "This plan can't be bought online yet." };
+  if (!await canBuy(plan)) return { error: "This plan can't be bought online yet." };
   const now = mine(await readDesk(), person.id);
   if (now && !now.active) return { error: "Your account is paused. Write to us on the Help page first." };
   if (now && running(now) && priceOf(now.plan) > priceOf(plan)) return { error: `You already have "${now.plan}", which includes this plan.` };

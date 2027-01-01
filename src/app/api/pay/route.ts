@@ -2,8 +2,8 @@ import { accountsOn, person } from "@/lib/account";
 import { PLANS } from "@/lib/content";
 import { saveError } from "@/lib/errorlog";
 import { hourLimit } from "@/lib/limit";
-import { canBuy, finishPay, lockOn, myPlan, startPay } from "@/lib/pay";
-import { checkoutSigned, keyId, payMode } from "@/lib/razorpay";
+import { finishPay, forSale, lockOn, myPlan, startPay } from "@/lib/pay";
+import { checkoutSigned, keyId, payMode, payReady } from "@/lib/razorpay";
 
 // The buyer's side of payments, for the Billing page.
 const tooMany = hourLimit(30);
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   try {
     if (body.do === "mine") {
       const mine = who ? await myPlan(who.id) : { plan: null, payments: [] };
-      return Response.json({ test: payMode() === "test", buy: PLANS.filter(p => canBuy(p.name)).map(p => p.name), locked: lockOn() && !mine.plan, ...mine });
+      return Response.json({ test: payMode() === "test", buy: await payReady() ? PLANS.filter(p => forSale(p.name)).map(p => p.name) : [], locked: await lockOn() && !mine.plan, ...mine });
     }
     if (!who) return fail("Log in first.", 401);
     if (body.do === "start") {

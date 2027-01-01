@@ -8,7 +8,8 @@ import { aiServices } from "@/lib/ai";
 import { COMPANY } from "@/lib/company";
 import { readErrors } from "@/lib/errorlog";
 import { lastDays } from "@/lib/eventlog";
-import { keepsFiles, payMode, payReady, webhookReady } from "@/lib/razorpay";
+import { keysReady, payMode, webhookReady } from "@/lib/razorpay";
+import { place } from "@/lib/sitestore";
 import { pageOf } from "@/lib/pageof";
 
 export const instant = false; // always read fresh, so opening it can take a moment
@@ -19,7 +20,7 @@ export default async function Health({ searchParams }: { searchParams: Promise<{
   await requireAdmin();
   await connection();
   const ask = await searchParams, fixed = ask.show === "fixed";
-  const [errors, totals] = await Promise.all([readErrors(), readTotals()]);
+  const [errors, totals, where] = await Promise.all([readErrors(), readTotals(), place().catch(() => "failed" as const)]), keeps = where === "files" || where === "database";
   const days = lastDays(14), on = (day: string) => errors.reduce((n, e) => n + (e.days[day] ?? 0), 0), open = errors.filter(e => !e.fixed);
   const found = errors.filter(e => e.fixed === fixed), { page, size, skip } = pageOf(ask, found.length);
   const ai = aiServices().map(s => s.name), blank = Object.entries(COMPANY).filter(([, v]) => !v).map(([k]) => k);
@@ -28,7 +29,8 @@ export default async function Health({ searchParams }: { searchParams: Promise<{
     ["User login", Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL), process.env.NEXT_PUBLIC_SUPABASE_URL ? "The address is set." : "The Supabase address isn't set, so nobody can log in."],
     ["Admin login", adminSetup() === "on", adminSetup() === "on" ? "It is on." : "Set ADMIN_EMAIL, and an ADMIN_PASSWORD of 10 letters or more."],
     ["AI", ai.length > 0, ai.length ? `Keys are set for ${ai.join(", ")}. This doesn't use up an AI request to test them.` : "No key is set, so the site works without AI."],
-    ["Payments", payReady() && webhookReady() && payMode() === "live", !keepsFiles() ? "Turned off: this host doesn't keep files, so payments would be lost. Move them to Supabase first." : !payReady() ? "The Razorpay keys aren't set." : !webhookReady() ? "The webhook secret isn't set." : payMode() === "live" ? "Razorpay is live." : "Razorpay is in test mode. No real money moves."],
+    ["Saved data", keeps, where === "database" ? "Messages, payments and activity are saved in Supabase." : where === "files" ? "Saved in the data folder of this computer." : where === "failed" ? "Supabase didn't answer just now." : "Nothing is saved. Run supabase/migrations/20270101190000_store.sql in Supabase, and check that SUPABASE_SECRET_KEY is set."],
+    ["Payments", keeps && keysReady() && webhookReady() && payMode() === "live", !keeps ? "Turned off, because payments can't be saved yet. See Saved data above." : !keysReady() ? "The Razorpay keys aren't set." : !webhookReady() ? "The webhook secret isn't set." : payMode() === "live" ? "Razorpay is live." : "Razorpay is in test mode. No real money moves."],
     ["Company details", !blank.length, blank.length ? `Still empty in src/lib/company.ts: ${blank.join(", ")}.` : "All filled in."],
   ];
   const n = (x: number) => x.toLocaleString("en-IN");
