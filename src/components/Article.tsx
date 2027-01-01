@@ -5,7 +5,7 @@ import { Icon } from "./Icon";
 
 export type Fact = readonly [big: string, label: string];
 const RESEARCH: Fact[] = [[ADS.toLocaleString("en-IN"), "real ads read"], [SELLERS_READ.toLocaleString("en-IN"), "sellers behind them"], [String(TOPICS), "subjects scored"], [String(STRONG_TOPICS), "scored 50 or more"]];
-const NEXT = [["bulb", "Six ideas from real ads", "/examples"], ["warning", "Why ideas fail", "/why-ideas-fail"], ["calculator", "Calculators and templates", "/tools"], ["book", "Guides", "/guides"], ["file", "Research notes", "/blog"], ["shield", "How we score", "/method"], ["question", "Questions and answers", "/faq"], ["layers", "Glossary", "/glossary"], ["wallet", "Pricing", "/pricing"]] as const;
+const NEXT = [["shield", "Business idea validator", "/business-idea-validator"], ["bulb", "Six ideas from real ads", "/examples"], ["warning", "Why ideas fail", "/why-ideas-fail"], ["calculator", "Calculators and templates", "/tools"], ["book", "Guides", "/guides"], ["file", "Research notes", "/blog"], ["shield", "How we score", "/method"], ["question", "Questions and answers", "/faq"], ["layers", "Glossary", "/glossary"], ["wallet", "Pricing", "/pricing"]] as const;
 
 // The public pages: a heading band with four facts, the page itself, and where to go next. All of it uses the full width.
 export function Article({ title, intro, facts = RESEARCH, here = "", children }: { title: string; intro: string; facts?: readonly Fact[]; here?: string; children: React.ReactNode }) {

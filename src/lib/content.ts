@@ -102,6 +102,27 @@ export const POSTS = [
     ["Why we limit it", "One company can keep an ad on for its name alone. Ten sellers who each stay for months are harder to explain away."],
     ["How to use an old ad", "Read it as a customer. What does it promise, what does it cost, and what does it ask you to do? Then look for the people it leaves out."],
   ] },
+  { slug: "small-business-ideas-low-investment", title: "Small business ideas with low investment, from real ads", date: "2027-01-01", summary: "Seven small ideas that sellers in India pay to advertise, with the usual price of each.", todo: ["Pick one idea whose buyers you already know", "Make three samples before you spend on tools", "Stop at ₹2,000 if nobody has paid"], parts: [
+    ["How we chose these", "We read Facebook ads in India on 23 December 2026 and looked for things one person can make or teach from home. All seven scored 50 or more in our check. Prices are the middle starting price in the ads, not what sellers earn."],
+    ["Wedding invitation videos, around ₹399", "15 sellers, and 10 of them had an ad older than 60 days. 12 take orders through a chat or social page, so quick replies and a clear preview can set you apart. This one scored 79."],
+    ["Birthday invitation videos, around ₹299", "7 sellers, 4 past 60 days. You can use the same skills as for weddings, and birthdays come all year. It scored 50, so test it with a few orders first."],
+    ["Excel templates, around ₹199", "8 sellers, 3 past 60 days, and the oldest ad had run for 1,884 days. Make one sheet for one kind of shop, such as stock for a mobile store, not a pack for everybody."],
+    ["Photo presets, around ₹399", "11 sellers, 10 past 60 days. You make a preset once and can sell it many times. Presets for one job, such as salon photos, are easier to explain."],
+    ["Reels bundles, around ₹49", "12 sellers, 8 past 60 days. The price is very low, so one sale can't pay for many ads. Sell only videos you made or have the right to sell."],
+    ["Beginner yoga classes, around ₹599", "15 sellers, 10 past 60 days. If you are trained to teach, one live group of five to ten people is enough for a first test. You don't need a recorded course."],
+    ["Class 10 exam notes, around ₹499", "46 sellers, the most of any subject we checked, and the highest score at 83. Write one chapter yourself and sell that first. Don't copy a textbook."],
+    ["What low investment really means", "You still spend time, and ads cost money every day. Add up your own costs before you start, and count the months before sales begin. These ads show that sellers keep trying, not that each one makes a profit."],
+  ] },
+  { slug: "ai-business-ideas-india", title: "AI business ideas in India: what sellers advertise", date: "2027-01-01", summary: "We checked seven AI subjects in real ads. Courses scored highest, and some popular ideas had almost no sellers.", todo: ["Choose one kind of customer, not \"everyone who needs AI\"", "Do the first five jobs by hand with the AI tools you have", "Ask for payment before you build software"], parts: [
+    ["How we checked", "We searched Facebook ads in India on 23 December 2026. The score goes up when more sellers keep paying for ads for 60 days or more. From 50, we call an idea worth a test."],
+    ["AI tools courses scored 61", "12 sellers, 8 of them past 60 days, and a usual starting price of ₹999. A course for one job, such as AI for shop owners or for teachers, is easier to choose than a general one."],
+    ["ChatGPT courses scored 51", "11 sellers, but only 4 past 60 days. The usual price was ₹1,499. Many sellers are trying this, and fewer stay, so test before you record anything."],
+    ["AI video scored 43", "12 sellers, 7 past 60 days. Some of them are large apps. A small seller can offer finished videos for one trade instead of another tool."],
+    ["AI photo and AI voice scored 35", "AI photo had 6 sellers, 4 past 60 days, and they include big names such as Google and Picsart. AI voice had 4 sellers, 2 past 60 days. It is hard to compete with a free app, so sell a result and not the tool."],
+    ["WhatsApp chatbots scored 31", "8 sellers, and only 1 past 60 days. The usual price was ₹850. Shops may need this, but the ads don't show steady demand yet. Speak to ten shop owners before you build."],
+    ["AI receptionists scored 5", "3 sellers, and the oldest ad was 6 days old. That can mean a new market or a weak one. The ads can't tell you which."],
+    ["What to take from this", "In these ads, teaching people to use AI showed more lasting sellers than selling AI software. We only looked at Facebook on one day, and software is often sold in other ways. Use this to choose what to test, not as proof."],
+  ] },
 ] as const;
 
 // Where "Tell us your idea" goes, for example "https://wa.me/91XXXXXXXXXX". While it is empty, the page says enquiries open soon.
@@ -143,7 +164,7 @@ const reasons = FAILS.map(f => ({ name: f.title, href: `/why-ideas-fail#${f.id}`
 export const MENUS: Menu[] = [
   { name: "Product",
     feature: { name: "Check my idea", text: "See if sellers already pay to advertise it.", href: "/app/ideas", icon: "shield", badge: "From ₹99", button: "Try an idea" },
-    side: { title: "People often need", links: [["Test with ₹2,000", "/guides/test-with-2000-rupees"], ["Why ideas fail", "/why-ideas-fail"], ["TAM, SAM and SOM calculator", "/calculators/market-size"], ["Questions to ask customers", "/guides/questions-to-ask"], ["How we score", "/method"]] },
+    side: { title: "People often need", links: [["Business idea validator", "/business-idea-validator"], ["Test with ₹2,000", "/guides/test-with-2000-rupees"], ["Why ideas fail", "/why-ideas-fail"], ["TAM, SAM and SOM calculator", "/calculators/market-size"], ["Questions to ask customers", "/guides/questions-to-ask"], ["How we score", "/method"]] },
     columns: [
       { title: "Tools", look: "pictures", links: [["Idea builder", "/app/ideas"], ["One-click scan", "/extension"], ["Evidence score", "/method"], ["Market size", "/calculators/market-size"], ["Business plan", "/templates/business-plan"], ["Research table", "/app/research"], ["Ad and chat text", "/app/ideas"], ["PDF report", "/app/ideas"]].map(([name, href], n) => ({ name, href, icon: String(n) })) },
       { title: "Ideas from real ads", look: "scores", lead: { name: "All six ideas", text: "Scored from Facebook ads in India", href: "/examples", icon: "file" }, links: EXAMPLES.map(e => ({ name: e.short, href: `/examples#${e.id}`, icon: String(e.score) })),
@@ -168,7 +189,7 @@ export const MENUS: Menu[] = [
 ];
 
 export const FOOTER = [
-  { name: "Product", links: [["Dashboard", "/app"], ["Ideas", "/app/ideas"], ["Research", "/app/research"], ["Extension", "/extension"], ["Pricing", "/pricing"], ["Compare prices", "/pricing#compare"]] },
+  { name: "Product", links: [["Business idea validator", "/business-idea-validator"], ["Dashboard", "/app"], ["Ideas", "/app/ideas"], ["Research", "/app/research"], ["Extension", "/extension"], ["Pricing", "/pricing"], ["Compare prices", "/pricing#compare"]] },
   { name: "Free tools", links: [["All free tools", "/tools"], ...CALCULATORS.slice(0, 3).map(c => [c.name, `/calculators/${c.slug}`]), ["Market size", "/calculators/market-size"], ...TEMPLATES.slice(0, 2).map(t => [t.name, `/templates/${t.slug}`])] },
   { name: "Learn", links: [["Idea examples", "/examples"], ["Why ideas fail", "/why-ideas-fail"], ["Guides", "/guides"], ["Blog", "/blog"], ["Glossary", "/glossary"], ["Questions and answers", "/faq"]] },
   { name: "About", links: [["How it works", "/#evidence"], ["How we score", "/method"], ["What it can't tell you", "/#limits"], ["About us", "/about"], ["Contact", "/contact"], ["Settings", "/app/settings"], ["Log in", "/login"]] },

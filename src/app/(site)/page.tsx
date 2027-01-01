@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BoxArt } from "@/components/BoxArt";
 import { HeroArt } from "@/components/HeroArt";
@@ -29,6 +30,11 @@ const TURNS = [
   ["Check your idea", "on Google Search", "Paid results on Google show which words sellers pay for."],
   ["Check your idea", "on Google Trends", "A rising line on Google Trends shows that interest is growing."],
 ];
+
+export const metadata: Metadata = {
+  title: { absolute: `Business idea generator from real ads in India | ${SITE_NAME}` },
+  description: "Find a business idea from ads sellers in India keep paying for, or check your own. Type an idea and see how many sellers we found. Free to start.",
+};
 
 export default function Home() {
   return (

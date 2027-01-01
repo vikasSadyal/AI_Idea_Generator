@@ -13,7 +13,7 @@ const find = async ({ params }: Props) => { const { slug } = await params; retur
 export const generateStaticParams = () => CALCULATORS.map(({ slug }) => ({ slug }));
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const c = await find(props);
-  return { title: c && `${c.name} calculator`, description: c && `${c.summary} A free calculator in rupees, with no account needed.` };
+  return { title: c && (c.title ?? `${c.name} calculator`), description: c && `${c.summary} A free calculator in rupees, with no account needed.` };
 }
 
 export default async function Page(props: Props) {
@@ -22,7 +22,7 @@ export default async function Page(props: Props) {
   const words = CALC_WORDS[c.slug], usual = Object.fromEntries(c.inputs.map(i => [i.id, i.value])), main = (v: Record<string, number>) => c.run(v).find(r => r.main)!;
   const others: CardItem[] = CALCULATORS.filter(o => o !== c).sort((a, b) => Number(b.group === c.group) - Number(a.group === c.group)).slice(0, 4).map(o => [o.icon, o.name, o.summary, `/calculators/${o.slug}`]);
   return (
-    <Article title={`${c.name} calculator`} intro={c.summary} here="/tools" facts={[[String(c.inputs.length), "numbers to fill in"], ["₹", "and lakhs, the Indian way"], ["Free", "with no account"], ["Private", "nothing you type leaves the page"]]}>
+    <Article title={c.title ?? `${c.name} calculator`} intro={c.summary} here="/tools" facts={[[String(c.inputs.length), "numbers to fill in"], ["₹", "and lakhs, the Indian way"], ["Free", "with no account"], ["Private", "nothing you type leaves the page"]]}>
       <Calculate slug={c.slug} />
       <Section title="What changes the answer most" text="We took the example numbers above and made one of them a fifth bigger each time. The rest stayed the same.">
         <Pair wide>

@@ -5,7 +5,7 @@ import { TEMPLATES } from "@/lib/library";
 import { SITE } from "@/lib/site";
 
 // Every public page. Add a new one here too.
-const PAGES = ["", "/examples", "/pricing", "/tools", "/method", "/why-ideas-fail", "/guides", "/blog", "/glossary", "/faq", "/extension", "/about", "/contact", "/privacy", "/terms", "/cookie-policy", "/refund-policy", "/delivery-policy", "/disclaimer"];
+const PAGES = ["", "/business-idea-validator", "/examples", "/pricing", "/tools", "/method", "/why-ideas-fail", "/guides", "/blog", "/glossary", "/faq", "/extension", "/about", "/contact", "/privacy", "/terms", "/cookie-policy", "/refund-policy", "/delivery-policy", "/disclaimer"];
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...PAGES.map(path => ({ url: SITE + path })),
