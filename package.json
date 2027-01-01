@@ -6,6 +6,7 @@
     "research": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/research/build.mjs",
     "scan": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/scan/scan.mjs",
     "pack": "node tools/extension/pack.mjs",
+    "pack:store": "node tools/extension/pack.mjs --store",
     "prebuild": "node tools/extension/pack.mjs --live",
     "dev": "node tools/dev.mjs",
     "build": "next build",
