@@ -14,6 +14,7 @@ Dashboard: https://chrome.google.com/webstore/devconsole
 | Screenshot 3, 1280 x 800 | `D:\Vishal\Bulksheduler\site\extension\release\screenshots\3-extension-reading.png` |
 | Screenshot 4, 1280 x 800 | `D:\Vishal\Bulksheduler\site\extension\release\screenshots\4-result-summary.png` |
 | Small promo tile, 440 x 280 | `D:\Vishal\Bulksheduler\site\extension\release\promo-small-440x280.png` |
+| Marquee promo tile, 1400 x 560 | `D:\Vishal\Bulksheduler\site\extension\release\promo-marquee-1400x560.png` |
 
 The screenshots come from one real scan on 1 January 2027, on a local copy of the website.
 
